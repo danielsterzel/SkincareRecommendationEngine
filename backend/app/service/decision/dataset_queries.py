@@ -4,7 +4,7 @@ import pandas as pd
 from pathlib import Path
 
 from collections import defaultdict
-from app.service.decision.dataset_schemas import Product
+from app.service.decision.dataset_schemas import DatasetProduct
 from uuid import UUID
 from types import MappingProxyType
 from pydantic import BaseModel, ConfigDict
@@ -28,7 +28,7 @@ class DatasetStats(BaseModel):
 
 
 @cache
-def load_products() -> tuple[Product, ...]:
+def load_products() -> tuple[DatasetProduct, ...]:
     df = pd.read_parquet(DATASET_PATH)
 
     df = df.rename(
@@ -41,7 +41,9 @@ def load_products() -> tuple[Product, ...]:
 
     df = df.astype(object).where(pd.notna(df), None)
 
-    return tuple(Product.model_validate(row) for row in df.to_dict(orient="records"))
+    return tuple(
+        DatasetProduct.model_validate(row) for row in df.to_dict(orient="records")
+    )
 
 
 @cache
@@ -59,7 +61,7 @@ def dataset_stats() -> DatasetStats:
 
 
 @cache
-def products_by_id() -> dict[UUID, Product]:
+def products_by_id() -> dict[UUID, DatasetProduct]:
     return {p.id: p for p in load_products()}
 
 
@@ -73,9 +75,9 @@ def load_allergen_terms() -> (
     )
 
 
-def products_by_brand() -> dict[str, tuple[Product, ...]]:  # tuple to make sure
+def products_by_brand() -> dict[str, tuple[DatasetProduct, ...]]:  # tuple to make sure
     # cached data is not modified
-    grouped: dict[str, list[Product]] = defaultdict(list)
+    grouped: dict[str, list[DatasetProduct]] = defaultdict(list)
     for p in load_products():
         grouped[p.brand].append(p)
 
@@ -83,14 +85,14 @@ def products_by_brand() -> dict[str, tuple[Product, ...]]:  # tuple to make sure
 
 
 @cache
-def products_by_key() -> dict[tuple[str, str], Product]:
+def products_by_key() -> dict[tuple[str, str], DatasetProduct]:
     return {(p.brand, p.product_name): p for p in load_products()}
 
 
-def get_product(product_id: UUID) -> Product | None:
+def get_product(product_id: UUID) -> DatasetProduct | None:
     return products_by_id().get(product_id)
 
 
-def get_products(product_ids: list[UUID]) -> list[Product]:
+def get_products(product_ids: list[UUID]) -> list[DatasetProduct]:
     index = products_by_id()
     return [index[i] for i in product_ids if i in index]

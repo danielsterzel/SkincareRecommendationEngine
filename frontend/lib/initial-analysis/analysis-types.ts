@@ -1,5 +1,5 @@
 export type Skin = "dry" | "normal" | "combination" | "oily" | "not-sure";
-export type SkinProblemMock =
+export type SkinProblem =
   | "redness"
   | "dryness"
   | "acne"

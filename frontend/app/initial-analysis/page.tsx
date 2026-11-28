@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
-import { SkinProblemMock } from "@/lib/initial-analysis/analysis-types";
+import { SkinProblem } from "@/lib/initial-analysis/analysis-types";
 import { Skin } from "@/lib/initial-analysis/analysis-types";
 import {
   Product,
@@ -46,7 +46,7 @@ const stepVariants = {
 export default function InitialAnalysis() {
   const [showBeginOverlay, setShowBeginOverlay] = useState(true);
   const [choosenSkinType, setChoosenSkinType] = useState<Skin | null>(null);
-  const [concerns, setConcerns] = useState<SkinProblemMock[]>([]);
+  const [concerns, setConcerns] = useState<SkinProblem[]>([]);
   const [currentStep, setCurrentStep] = useState<AnalysisStep>("skin-concerns");
   const { previous: previousStep, next: nextStep } =
     AnalysisNavigation[currentStep];
@@ -59,7 +59,7 @@ export default function InitialAnalysis() {
   };
   const { skinProfile, toggleFeature, setFeature, resetProfile } =
     useSkinProfile();
-  const updateConcerns = (concern: SkinProblemMock) => {
+  const updateConcerns = (concern: SkinProblem) => {
     setConcerns((prev) =>
       prev.includes(concern)
         ? prev.filter((item) => item !== concern)

@@ -12,7 +12,7 @@ from app.service.decision.schemas import (
     NEGATIVE_EFFECT_LABELS,
     AllergenInciTerms,
 )
-from app.service.decision.dataset_schemas import Product
+from app.service.decision.dataset_schemas import DatasetProduct
 import json
 from pathlib import Path
 from logging import getLogger
@@ -154,7 +154,7 @@ def parse_llm[T: BaseModel](
 
 
 def assign_negative_labels_to_products(
-    client: OpenAI, products: list[Product], user_skin_context: UserSkinContext
+    client: OpenAI, products: list[DatasetProduct], user_skin_context: UserSkinContext
 ) -> ProductNegativeLabelModelOutput:
 
     products_payload = [product.model_dump(mode="json") for product in products]

@@ -17,6 +17,7 @@ export function Routine({ analysis }: { analysis: InitialAnalysis }) {
   }
 
   if (analysis.isSuccess) {
+    const routine = analysis.data.routine?.morning;
     return (
       <div className="w-full flex-1 min-h-0 grid grid-cols-[220px_1fr] gap-6">
         {/* TODO: recommended tips */}
@@ -28,13 +29,21 @@ export function Routine({ analysis }: { analysis: InitialAnalysis }) {
         </aside>
 
         <section className="min-h-0 overflow-y-auto flex flex-col gap-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {routine && (
+            <div className="flex flex-col gap-1">
+              <h3 className="text-xl font-semibold">Your morning routine</h3>
+              <p>Cleanser: {routine.cleanser.name}</p>
+              <p>Moisturizer: {routine.moisturizers[0].name}</p>
+              <p>SPF: {routine.spf.name}</p>
+            </div>
+          )}
           <h3 className="text-xl font-semibold">Your recommended products</h3>
-          {analysis.data.length === 0 ? (
+          {analysis.data.products.length === 0 ? (
             <p className="text-sm text-secondary">
               No matching products found.
             </p>
           ) : (
-            analysis.data.map((product, index) => (
+            analysis.data.products.map((product, index) => (
               <RecommendedProductCard
                 key={`${product.brand}-${product.name}-${index}`}
                 product={product}
@@ -47,7 +56,7 @@ export function Routine({ analysis }: { analysis: InitialAnalysis }) {
     );
   }
 
-  // Pending: show each status message from the stream as it arrives
+
   return (
     <div className="w-full flex items-center justify-center gap-3">
       <LoaderCircle className="size-5 animate-spin text-primary" />

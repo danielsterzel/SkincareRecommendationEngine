@@ -13,7 +13,7 @@ from app.domain.skin import SkinProblemOption, SkinConcern, SensitivityLevel, Sk
 from typing import Annotated, Literal
 
 from app.service.decision.dataset_queries import products_by_key
-from app.service.decision.desicion_engine import wsm_pipeline
+from app.service.decision.decision_engine import wsm_pipeline
 from app.service.decision.schemas import (
     AllergenInciTerms,
     PreviousReactionToProduct,

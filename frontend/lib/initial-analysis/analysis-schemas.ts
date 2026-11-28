@@ -1,9 +1,9 @@
 import z from "zod";
 
-import { SkinProblemMock, Skin } from "./analysis-types";
+import { SkinProblem, Skin } from "./analysis-types";
 
 export const userSkinInformationInput = z.object({
-  concerns: z.array(z.custom<SkinProblemMock>()),
+  concerns: z.array(z.custom<SkinProblem>()),
   skinType: z.custom<Skin | null>(),
   additional_detail: z.string(),
 });
@@ -43,6 +43,50 @@ export const quickSummarySchema = z.object({
   note: z.string(),
 });
 
+export const productCategorySchema = z.enum([
+  "cleanser",
+  "moisturizer",
+  "spf",
+  "serum",
+  "toner",
+  "exfoliant",
+  "mask",
+  "treatment",
+]);
+
+export const routineProductSchema = z.object({
+  id: z.string(),
+  brand: z.string(),
+  name: z.string(),
+  category: productCategorySchema,
+  subCategory: z.string().nullable(),
+  ingredients: z.array(z.string()),
+  targets: z.array(z.string()),
+  suitedFor: z.array(z.string()),
+  forSensitiveSkin: z.boolean(),
+  applicationArea: z.array(z.string()),
+});
+
+export const routineSchema = z.object({
+  timeOfDay: z.enum(["morning", "night"]),
+  cleanser: routineProductSchema,
+  moisturizers: z.array(routineProductSchema).min(1),
+  spf: routineProductSchema,
+  serum: z.array(routineProductSchema).nullable(),
+  peptide: routineProductSchema.nullable(),
+  retinol: routineProductSchema.nullable(),
+  exfoliants: z.array(routineProductSchema),
+});
+
+export const routineEventSchema = z.object({
+  type: z.literal("routine"),
+  morning: routineSchema,
+  night: routineSchema,
+  candidates: z.partialRecord(productCategorySchema, z.array(routineProductSchema)),
+  reasons: z.record(z.string(), z.array(productReasonSchema)),
+  scores: z.record(z.string(), z.number()),
+});
+
 export const analysisEvent = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("status"),
@@ -61,6 +105,7 @@ export const analysisEvent = z.discriminatedUnion("type", [
     type: z.literal("context"),
     message: z.string(),
   }),
+  routineEventSchema,
 ]);
 
 export type UserSkinInformationInput = z.infer<typeof userSkinInformationInput>;
@@ -69,3 +114,6 @@ export type QuickSummary = z.infer<typeof quickSummarySchema>;
 export type AnalysisEvent = z.infer<typeof analysisEvent>;
 export type Product = z.infer<typeof productSchema>;
 export type ProductReason = z.infer<typeof productReasonSchema>;
+export type RoutineProduct = z.infer<typeof routineProductSchema>;
+export type AnalysisRoutine = z.infer<typeof routineSchema>;
+export type RoutineEvent = z.infer<typeof routineEventSchema>;

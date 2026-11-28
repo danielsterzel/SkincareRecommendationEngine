@@ -29,6 +29,11 @@
   --color-secondary: var(--text-secondary);
   --color-tertiary: var(--text-tertiary);
   --color-charcoal: var(--charcoal);
+  --color-champagne: var(--champagne);
+  --color-deep-champagne: var(--deep-champagne);
+  --color-honey: var(--honey);
+  --color-peach: var(--peach);
+  --color-olive: var(--olive);
   --color-ivory: #F8F7F4;   /* tło strony */
   --color-ink:   #1E1A19;   /* tekst */
   --color-stone: #6E6863;   /* tekst drugorzędny */

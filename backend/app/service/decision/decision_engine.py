@@ -16,6 +16,9 @@ from collections.abc import AsyncIterator
 
 from typing import Annotated
 
+from app.domain.product_types import ProductCategory
+from app.service.decision.dataset_schemas import DatasetProduct
+
 # optimization algorithms (routine making):
 #  Greedy
 #  Beam Search
@@ -29,7 +32,6 @@ import numpy as np
 from openai import OpenAI
 from pydantic import BaseModel, Field, ConfigDict
 
-from app.core.settings import settings
 from app.schemas.initial_analysis import (
     AnalysisEvent,
     CompletedEvent,
@@ -39,13 +41,16 @@ from app.schemas.initial_analysis import (
     ProductReason,
     StatusEvent,
     UserSkinInformationInput,
+    RoutineEvent,
 )
-from app.service.decision.dataset_schemas import Product
 from app.service.decision.llm_utils import (
     assign_negative_labels_to_products,
     openai_user_skin_context_inference,
 )
 from app.service.decision.dataset_queries import load_products, load_allergen_terms
+from app.service.decision.product_mapping import to_domain_products
+from app.service.decision.routine_builder import build_routine, top_of_category
+from app.service.decision.domain_exceptions import RoutineBuildError
 from app.service.decision.schemas import (
     UserSkinContext,
     ProductNegativeLabel,
@@ -60,14 +65,12 @@ from app.service.decision.schema_mappings import (
     SKIN_TYPE_NEGATIVE_EFFECTS,
     SKIN_TYPE_IRRITATION_MAPPING,
 )
-from app.service.decision.dataset_queries import DatasetStats
-from app.service.decision.dataset_queries import dataset_stats
+from app.service.decision.targets import parse_targets
 
 # Score assesment:
 # positive_score: num of concerns product helps with / user skin_concerns
 # negative_score: num of negative labels / skin_concerns?
-# price_score: beats me tbh...
-# rating_score: (num_of_ratings + rating) / (... tutaj scisnac to do  0, 1)
+# price_score: in works
 #
 
 # Introduce later on "bias" -> input from user how well product
@@ -86,9 +89,7 @@ NEGATIVE_EFFECT_LABELS = {
     "unknown": "Insufficient reliable information to identify potential adverse effects. This does not imply that the product is risk-free.",
 }
 
-NORMALIZED_TARGETS_PATH = (
-    Path(__file__).resolve().parent / "data" / "normalized-targets.json"
-)
+
 POTENTIALLY_IRRITATING_INGREDIENTS = (
     Path(__file__).resolve().parent / "data" / "potentially-irritating-ingredients.json"
 )
@@ -109,12 +110,6 @@ def load_irritating_ingredients() -> frozenset[str]:
     )
 
 
-@cache
-def target_map() -> dict[str, str]:
-    raw = json.loads(NORMALIZED_TARGETS_PATH.read_text(encoding="utf-8"))
-    return {t["original_name"]: t["normalized_name"] for t in raw["normalized_targets"]}
-
-
 ScoreAnnotation = Annotated[float, Gt(0.0), Lt(1.0)]
 
 
@@ -122,7 +117,7 @@ class Scores(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     positive_effect: float = Field(ge=0.0, le=1.0)  # 1 - best
-    negative_effect: float = Field(ge=0.0, le=1.0)  # 1 - lowest risk
+    safety: float = Field(ge=0.0, le=1.0)  # 1 - lowest risk
     # price_effect: float | None = Field(ge=0.0, le=1.0)
     # ratings_effect: float | None = Field(ge=0.0, le=1.0)
 
@@ -130,7 +125,7 @@ class Scores(BaseModel):
 CRITERIA = tuple(Scores.model_fields.keys())
 WEIGHTS = {
     "positive_effect": 0.625,
-    "negative_effect": 0.375,
+    "safety": 0.375,
 }  # , "ratings_effect": 0.2}
 
 
@@ -143,35 +138,28 @@ def normalize(weights: dict[str, float]) -> dict[str, float]:
     return {name: w / total for name, w in weights.items()}
 
 
-def parse_targets(raw: str | None) -> set[str]:
-    if not raw:
-        return set()
-    names = (t.strip().lower().replace("-", " ") for t in raw.split(","))
-    return {target_map()[n] for n in names if n in target_map()}
-
-
-def rate_positive_effect(product: Product, concerns: list[str]) -> float:
+def rate_positive_effect(product: DatasetProduct, concerns: list[str]) -> float:
     if not concerns:
         return 0.0
     matched = parse_targets(product.targets) & set(concerns)
     return len(matched) / len(concerns)
 
 
-def matches_to_skin(p: Product, ctx: UserSkinContext) -> bool:
+def matches_to_skin(p: DatasetProduct, ctx: UserSkinContext) -> bool:
     for fit in p.suited_for:
         if ctx.skin_type in PRODUCT_SUITED_FOR_TO_SKIN_TYPE.get(fit, set()):
             return True
     return False
 
 
-def irritates(p: Product, ctx: UserSkinContext) -> float:
+def irritates(p: DatasetProduct, ctx: UserSkinContext) -> float:
     active = p.concentration_ingredient
     if active and normalize_ingredient_name(active) in load_irritating_ingredients():
         return SKIN_TYPE_IRRITATION_MAPPING.get(ctx.skin_sensitivity, 0.7)
     return 1.0
 
 
-def build_reasons(product: Product, ctx: UserSkinContext) -> list[ProductReason]:
+def build_reasons(product: DatasetProduct, ctx: UserSkinContext) -> list[ProductReason]:
     targets = parse_targets(product.targets)
     concerns = set(ctx.skin_concerns)
     reasons: list[ProductReason] = []
@@ -198,8 +186,8 @@ def build_reasons(product: Product, ctx: UserSkinContext) -> list[ProductReason]
     return reasons
 
 
-def rate_negative_effect(
-    product: Product, ctx: UserSkinContext, negative_labels: set[str]
+def rate_safety(
+    product: DatasetProduct, ctx: UserSkinContext, negative_labels: set[str]
 ) -> ScoreAnnotation:
 
     def unsuited_for_skin(ctx: UserSkinContext, negative_labels: set[str]) -> float:
@@ -223,7 +211,7 @@ def rate_negative_effect(
 
 
 #
-# def rate_product_on_ratings(product: Product, stats: DatasetStats) -> float | None:
+# def rate_product_on_ratings(product: DatasetProduct, stats: DatasetStats) -> float | None:
 #     if product.rating is None or product.review_count is None:
 #         return None
 #     v, m = product.review_count, stats.prior_weight
@@ -233,8 +221,8 @@ def rate_negative_effect(
 
 
 def exclude_negative_products(
-    products: list[Product], user_skin_context: UserSkinContext
-) -> list[Product]:
+    products: list[DatasetProduct], user_skin_context: UserSkinContext
+) -> list[DatasetProduct]:
 
     norm = lambda s: s.strip().lower()
 
@@ -276,7 +264,7 @@ def exclude_negative_products(
 
 
 def build_matrix(
-    products: list[Product],
+    products: list[DatasetProduct],
     ctx: UserSkinContext,
     negative_labels: list[ProductNegativeLabel],
 ) -> np.ndarray:
@@ -289,7 +277,7 @@ def build_matrix(
 
         s = Scores(
             positive_effect=rate_positive_effect(p, ctx.skin_concerns),
-            negative_effect=rate_negative_effect(p, ctx, product_labels),
+            safety=rate_safety(p, ctx, product_labels),
             # ratings_effect=rate_product_on_ratings(p, stats),
         )
 
@@ -304,8 +292,8 @@ def wsm(scores: np.ndarray, weights: np.ndarray) -> np.ndarray:
     return scores @ weights
 
 
-def drop_size_variants(products: list[Product]) -> list[Product]:
-    unique: dict[tuple[str, str, tuple[str, ...]], Product] = {}
+def drop_size_variants(products: list[DatasetProduct]) -> list[DatasetProduct]:
+    unique: dict[tuple[str, str, tuple[str, ...]], DatasetProduct] = {}
     for p in products:
         unique.setdefault((p.brand, p.product_name, tuple(p.ingredients or ())), p)
     return list(unique.values())
@@ -380,7 +368,6 @@ async def wsm_pipeline(
         }
         for rank, (product, score, row) in enumerate(ranking, start=1)
     ]
-
     log_path = Path(__file__).resolve().parent / "logs" / "wsm_results.json"
     log_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -388,6 +375,23 @@ async def wsm_pipeline(
         json.dumps(log_data, indent=2, ensure_ascii=False),
         encoding="utf-8",
     )
+
+    reasons = {p.id: build_reasons(p, ctx) for p, _, _ in ranking}
+    scores_by_id = {p.id: float(s) for p, s, _ in ranking}
+    ranked = to_domain_products(p for p, _, _ in ranking)
+    try:
+        yield RoutineEvent(
+            morning=build_routine(ranked, "morning"),
+            night=build_routine(ranked, "night"),
+            candidates={
+                c: top_of_category(ranked, c)
+                for c in ("cleanser", "moisturizer", "spf", "serum")
+            },
+            reasons=reasons,
+            scores=scores_by_id,
+        )
+    except RoutineBuildError as e:
+        yield StatusEvent(message=str(e))
 
     yield CompletedEvent(
         message="Proposed products for your skin",

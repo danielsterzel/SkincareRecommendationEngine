@@ -55,7 +55,7 @@ class SuitedForValue(StrEnum):
     COMBINATION_SKIN = "combination-skin"
 
 
-class Product(BaseModel):
+class DatasetProduct(BaseModel):
     model_config = ConfigDict(frozen=True)  # do not modify fields
     id: UUID
     brand: str

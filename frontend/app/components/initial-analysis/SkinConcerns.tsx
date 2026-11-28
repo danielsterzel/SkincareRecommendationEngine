@@ -1,5 +1,5 @@
 "use client";
-import { type SkinProblemMock } from "@/lib/initial-analysis/analysis-types";
+import { type SkinProblem } from "@/lib/initial-analysis/analysis-types";
 import { AnimatedCheck } from "./AnimatedCheck";
 import { motion } from "motion/react";
 import { useState } from "react";
@@ -10,15 +10,15 @@ export function SkinConcerns({
   concerns,
   updateConcerns,
 }: {
-  concerns: SkinProblemMock[];
-  updateConcerns: (concern: SkinProblemMock) => void;
+  concerns: SkinProblem[];
+  updateConcerns: (concern: SkinProblem) => void;
 }) {
   const { skinProfile, toggleFeature, toggleArrayFeature } = useSkinProfile();
-  const [hoveredConcern, setHoveredConcern] = useState<SkinProblemMock | null>(
+  const [hoveredConcern, setHoveredConcern] = useState<SkinProblem | null>(
     null,
   );
   const shownConcern = hoveredConcern ?? concerns.at(-1) ?? null;
-  const hoverProps = (concern: SkinProblemMock) => ({
+  const hoverProps = (concern: SkinProblem) => ({
     onHoverStart: () => setHoveredConcern(concern),
     onHoverEnd: () => setHoveredConcern(null),
     onFocus: () => setHoveredConcern(concern),
@@ -169,7 +169,7 @@ function SkinProblemBadge({
 
 type ConcernInfo = { label: string; description: string; signs: string[] };
 
-const CONCERN_INFO: Record<SkinProblemMock, ConcernInfo> = {
+const CONCERN_INFO: Record<SkinProblem, ConcernInfo> = {
   redness: {
     label: "Redness",
     description:
@@ -224,12 +224,12 @@ const CONCERN_INFO: Record<SkinProblemMock, ConcernInfo> = {
   },
 };
 
-const CONCERNS = Object.keys(CONCERN_INFO) as SkinProblemMock[];
+const CONCERNS = Object.keys(CONCERN_INFO) as SkinProblem[];
 
 function ConcernExplainer({
   shownConcern,
 }: {
-  shownConcern: SkinProblemMock | null;
+  shownConcern: SkinProblem | null;
 }) {
   return (
     <div className="mt-2 grid" aria-live="polite">

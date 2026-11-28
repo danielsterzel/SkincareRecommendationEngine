@@ -1,9 +1,13 @@
 from typing import Annotated, Literal
+from uuid import UUID
 
 from pydantic import Field, ConfigDict
 from app.schemas.configured_schema import ConfiguredSchema
 from pydantic.alias_generators import to_camel
 from app.domain.skin import SkinTypeOption, SkinProblemOption
+from app.domain.routine import Routine
+from app.domain.product_types import ProductCategory
+from app.domain.product import Product
 
 
 class ProductReason(ConfiguredSchema):
@@ -68,6 +72,15 @@ class NegativeEffectsEvent(ConfiguredSchema):
     message: str
 
 
+class RoutineEvent(ConfiguredSchema):
+    type: Literal["routine"] = "routine"
+    morning: Routine
+    night: Routine
+    candidates: dict[ProductCategory, list[Product]]
+    reasons: dict[UUID, list[ProductReason]]
+    scores: dict[UUID, float]
+
+
 class CompletedEvent(ConfiguredSchema):
     type: Literal["completed"] = "completed"
     message: str
@@ -75,6 +88,6 @@ class CompletedEvent(ConfiguredSchema):
 
 
 AnalysisEvent = Annotated[
-    StatusEvent | ContextEvent | NegativeEffectsEvent | CompletedEvent,
+    StatusEvent | ContextEvent | NegativeEffectsEvent | CompletedEvent | RoutineEvent,
     Field(discriminator="type"),
 ]

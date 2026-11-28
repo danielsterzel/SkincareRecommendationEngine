@@ -9,7 +9,7 @@ from app.core.auth import get_verified_user
 from app.models.user import User
 import app.schemas.initial_analysis as ia
 from app.schemas.initial_analysis import QuickSummary
-from app.service.decision.desicion_engine import wsm_pipeline
+from app.service.decision.decision_engine import wsm_pipeline
 from app.service.decision.llm_utils import openai_user_skin_context_inference
 from app.service.decision.summary import to_quick_summary
 from logging import getLogger

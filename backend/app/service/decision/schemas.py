@@ -3,7 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 from app.service.decision.domain_types import OptString, SeverityLabels
 from app.schemas.initial_analysis import CurrentRoutineItem
-from app.service.decision.dataset_schemas import Product
+from app.service.decision.dataset_schemas import DatasetProduct
 from app.domain.skin import SkinConcern, SensitivityLevel, SkinType
 
 NEGATIVE_EFFECT_LABELS = {

@@ -1,4 +1,3 @@
-import { ScanFace } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
 export function AnalysisHeading({
@@ -11,9 +10,6 @@ export function AnalysisHeading({
   return (
     <div className="flex flex-col items-start gap-3 py-2 rounded-full">
       <div className="flex items-center gap-4 y-2">
-        <div className="p-3 bg-white border border-neutral-300 rounded-full">
-          <ScanFace className="size-7 text-primary" strokeWidth={1.3} />
-        </div>
         <div className="w-full flex flex-col items-left">
           <p className="flex items-center gap-2 text-secondary uppercase tracking-[0.18rem] text-[10px]">
             Initial Analysis
@@ -35,7 +31,7 @@ export function AnalysisHeading({
               &nbsp;of {totalSteps}
             </span>
           </p>
-          <h1 className="text-4xl -tracking-[0.06em] font-semibold">
+          <h1 className="text-4xl text-black -tracking-[0.06em] font-semibold">
             Let's look at your skin
           </h1>
         </div>

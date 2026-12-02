@@ -3,6 +3,7 @@
 import { useMe } from "@/lib/hooks/useMe";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { LoaderCircle } from "lucide-react";
 
 export function ProtectedRoute({
   children,
@@ -17,8 +18,13 @@ export function ProtectedRoute({
     }
   }, [isError, isFetching, router]);
 
-  if (isPending || isFetching) {
-    return <p>Checking session...</p>;
+  if (isPending) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-offwhite text-ink">
+        <LoaderCircle className="size-6 animate-spin" />
+        <p className="text-sm text-secondary">Checking your session…</p>
+      </div>
+    );
   }
 
   if (isError || !isSuccess) {

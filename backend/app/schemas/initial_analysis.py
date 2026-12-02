@@ -4,7 +4,7 @@ from uuid import UUID
 from pydantic import Field, ConfigDict
 from app.schemas.configured_schema import ConfiguredSchema
 from pydantic.alias_generators import to_camel
-from app.domain.skin import SkinTypeOption, SkinProblemOption
+from app.domain.skin import SkinTypeOption, SkinProblemOption, SensitivityLevel
 from app.domain.routine import Routine
 from app.domain.product_types import ProductCategory
 from app.domain.product import Product
@@ -40,6 +40,7 @@ class QuickSummary(ConfiguredSchema):
     goals: list[str]
     avoid: list[str]
     current_routine: list[CurrentRoutineItem]
+    skin_sensitivity: SensitivityLevel
     note: str
 
 
@@ -74,6 +75,7 @@ class NegativeEffectsEvent(ConfiguredSchema):
 
 class RoutineEvent(ConfiguredSchema):
     type: Literal["routine"] = "routine"
+    message: str = "Your routine is ready"
     morning: Routine
     night: Routine
     candidates: dict[ProductCategory, list[Product]]

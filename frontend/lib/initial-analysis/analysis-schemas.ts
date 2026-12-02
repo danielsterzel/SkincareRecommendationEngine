@@ -35,11 +35,21 @@ export const currentRoutineItemSchema = z.object({
   timeOfDay: timeOfDaySchema,
 });
 
+export const skinSensitivitySchema = z.enum([
+  "very_high",
+  "high",
+  "mild",
+  "low",
+  "unknown",
+]);
+export type SkinSensitivity = z.infer<typeof skinSensitivitySchema>;
+
 export const quickSummarySchema = z.object({
   identifiedConcerns: z.array(z.string()),
   goals: z.array(z.string()),
   avoid: z.array(z.string()),
   currentRoutine: z.array(currentRoutineItemSchema),
+  skinSensitivity: z.enum(["very_high", "high", "mild", "low", "unknown"]),
   note: z.string(),
 });
 

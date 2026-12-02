@@ -1,5 +1,27 @@
 # Skincare Recommendation Engine
 
+## Limitations
+Unfortunately due to the complexity of the domain there are many limitations that cannot be jumped through. This is common for many scientific research problems as this problem can be equal to one of the hardest questions posed by science. There are many problems with providing a reseach based recommendations. Things like: sample size, placebo group size, used concentrations, other mixed in ingredients, age groups, sex and many other variables.
+
+This does not mean however that this engine does not work, because **IT DOES**. Each cosmetic ingredient that was labelled in a specific domain json, has proved scientific sources (specific research papers that shine light on the beneficial and adverse effects or researching a purpouse of an ingredient). The current list consists of these popular ingredients (information on the ingredients includes aliases and different names an ingredient can be come upon on):
+- retinol
+- retinaldehyde
+- glycolic acid
+- salicylic acid
+- mandelic acid
+- azelaic acid
+- benzoyl peroxide
+- argireline also known as hexapeptide, acetyl hexapeptide-3
+- tetrapeptide also known as GEKG, PKEK, tetrapeptide proline–lysine–glutamic acid–lysine
+- matrixyl also known as Palmitoyl Pentapeptide-4, KTTKS
+- niacinamide
+
+
+Each ingredient's source of information, regarding it's effect's, was manually researched by the author: meaning me, Daniel Sterzel. All decisions regarding the inclusion and classification of ingredient effects were made by the author.
+
+In future I plan to get a dermatologist advice on the information's validity to further increase the safety and reliability of the information (as of 01.12.2026 -European notation, I have not yet verified information with dermatoligists).
+
+
 ## Tests
 
 Manual Evaluation consists of these marks:

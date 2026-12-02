@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useSkinProfileQuery } from "@/lib/hooks/useSkinProfileQuery";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Moon, Sun, Undo2 } from "lucide-react";
+import { ArrowLeft, Undo2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { RoutineTime } from "@/lib/skin-profile/routine";
 // TODO rutyna: kategorie (cleanser, serum, moisturizer, spf...), w kazdej 3 propozycje produktow
@@ -14,6 +14,7 @@ import { mockRoutine } from "@/lib/skin-profile/routine-mock";
 import { RoutineCard } from "../components/skin-space/RoutineCard";
 import { categoryDisplay } from "@/lib/skin-profile/routine-labels";
 import { RoutineCardDone } from "../components/skin-space/RoutineDoneCard";
+import { TimeOfDaySwitch } from "../components/TimeOfDaySwitch";
 
 const greetings: Record<
   RoutineTime,
@@ -32,12 +33,6 @@ const greetings: Record<
 };
 
 const APPLY_DELAY_MS = 1200;
-
-function swapTime(time: RoutineTime): RoutineTime {
-  if (time === "morning") {
-    return "night";
-  } else return "morning";
-}
 
 export default function SkinSpace() {
   const {
@@ -64,8 +59,8 @@ export default function SkinSpace() {
     return () => clearTimeout(timeout);
   }, [applied, steps, stepIndex]);
 
-  function handleSwitchTime() {
-    setTimeOfDay((prev) => swapTime(prev));
+  function handleSwitchTime(next: RoutineTime) {
+    setTimeOfDay(next);
     setStepIndex(0);
     setApplied(false);
     setAppliedIds([]);
@@ -110,52 +105,12 @@ export default function SkinSpace() {
           <ArrowLeft size={18} />
         </Link>
 
-        <div className="justify-self-center flex flex-col items-center gap-2">
-          <button
-            aria-label={
-              isMorning
-                ? "Switch to night routine"
-                : "Switch to morning routine"
-            }
-            type="button"
-            role="switch"
-            aria-checked={!isMorning}
-            onClick={handleSwitchTime}
-            className={cn(
-              "cursor-pointer flex items-center w-14 h-7 p-1 rounded-full transition-colors duration-500",
-              isMorning
-                ? "justify-start bg-champagne"
-                : "justify-end bg-white/15",
-            )}
-          >
-            <motion.div
-              layout
-              transition={{ type: "spring", stiffness: 500, damping: 35 }}
-              className={cn(
-                "w-5 h-5 rounded-full bg-white flex items-center justify-center shadow-sm",
-                isMorning ? "text-honey" : "text-charcoal",
-              )}
-            >
-              {isMorning ? <Sun size={12} /> : <Moon size={12} />}
-            </motion.div>
-          </button>
-
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={timeOfDay}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.2 }}
-              className={cn(
-                "text-[11px] uppercase tracking-[0.2em]",
-                isMorning ? "text-stone" : "text-offwhite/60",
-              )}
-            >
-              {isMorning ? "Morning" : "Night"}
-            </motion.span>
-          </AnimatePresence>
-        </div>
+        <TimeOfDaySwitch
+          value={timeOfDay}
+          onChange={handleSwitchTime}
+          onDarkBackground={!isMorning}
+          className="justify-self-center"
+        />
 
         <div />
       </header>

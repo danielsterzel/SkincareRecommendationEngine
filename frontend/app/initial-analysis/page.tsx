@@ -85,7 +85,6 @@ export default function InitialAnalysis() {
 
   const goNext = () => {
     if (!nextStep) return;
-    // Leaving the details step: (re)generate the summary with the latest answers
     if (currentStep === "additional-details") {
       setSummaryConfirmed(false);
       summary.mutate({
@@ -114,15 +113,19 @@ export default function InitialAnalysis() {
             className="relative min-h-screen flex flex-col items-center justify-center"
           >
             <Card
-              className="w-full max-w-6xl bg-white  
-            rounded-[32px] overflow-hidden"
+              className={cn(
+                "w-full bg-white rounded-[32px] overflow-hidden transition-[max-width] duration-500 ease-in-out",
+                isRoutineStep && analysis.isSuccess ? "max-w-7xl" : "max-w-6xl",
+              )}
             >
               <Header />
               <div className="grid grid-cols-2">
                 <div
                   className={cn(
-                    "min-w-0 w-full h-[560px] px-10 pt-8 pb-6 flex flex-col",
-                    // Results take the whole card: centered column, no profile card
+                    "min-w-0 w-full px-10 pt-8 pb-6 flex flex-col transition-[height] duration-500 ease-in-out",
+                    isRoutineStep && analysis.isSuccess
+                      ? "h-[760px]"
+                      : "h-[560px]",
                     isRoutineStep && "col-span-2 max-w-5xl mx-auto",
                   )}
                 >
@@ -282,7 +285,7 @@ function BeginOverlay({ closeOverlay }: { closeOverlay: () => void }) {
 function SoftGlowBg() {
   return (
     <div
-      className="absolute inset-0 pointer-events-none"
+      className="absolute inset-0 -z-10 pointer-events-none"
       style={{
         backgroundImage: `
       radial-gradient(

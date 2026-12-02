@@ -11,6 +11,7 @@ import {
 import { UseMutationResult } from "@tanstack/react-query";
 import {
   QuickSummary,
+  SkinSensitivity,
   UserSkinInformationInput,
 } from "@/lib/initial-analysis/analysis-schemas";
 import { Card } from "@/app/base-components/Card";
@@ -20,6 +21,14 @@ import { QuickSummarySkeleton } from "./QuickSummarySkeleton";
 type StringArrayKeys<T> = {
   [K in keyof T]: T[K] extends string[] ? K : never;
 }[keyof T];
+
+const sensitivityLabels: Record<SkinSensitivity, string> = {
+  very_high: "Very sensitive",
+  high: "Sensitive",
+  mild: "Slightly sensitive",
+  low: "Not sensitive",
+  unknown: "",
+};
 
 type ChipSection = {
   key: StringArrayKeys<QuickSummary>;
@@ -129,12 +138,14 @@ function Summary({ quickSummary }: { quickSummary: QuickSummary }) {
       {CHIP_SECTIONS.map(({ key, ...section }) => (
         <SummaryCard key={key} {...section} items={quickSummary[key]} />
       ))}
-      <SummaryCard
-        category="Sensitivity"
-        title="How your skin reacts"
-        icon={ShieldAlert}
-        items={["INCLUDE SENSITIVITY"]}
-      />
+      {quickSummary.skinSensitivity !== "unknown" && (
+        <SummaryCard
+          category="Sensitivity"
+          title="How your skin reacts"
+          icon={ShieldAlert}
+          items={[sensitivityLabels[quickSummary.skinSensitivity]]}
+        />
+      )}
       <SummaryCard
         category="Routine"
         title="What you use now"

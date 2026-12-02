@@ -12,5 +12,6 @@ def to_quick_summary(ctx: UserSkinContext) -> QuickSummary:
         goals=ctx.goals,
         avoid=[a.allergen for a in ctx.allergens] + reactions,
         current_routine=ctx.current_routine,
+        skin_sensitivity=ctx.skin_sensitivity,
         note=ctx.note,
     )

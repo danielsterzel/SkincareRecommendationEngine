@@ -26,6 +26,7 @@ class Settings(BaseSettings):
 
     claude_api_key: str
 
+    neo4j_uri: str
     neo4j_db: str
     neo4j_db_password: str
 

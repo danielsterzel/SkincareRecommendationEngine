@@ -10,29 +10,60 @@ SkinProblemOption = Literal[
 
 SkinTone = Literal["even", "slightly-even", "uneven", "redness", "discolored"]
 
+SkinBenefit = Literal[
+    "radiance",
+    "improved_firmness",
+    "improved_elasticity",
+    "sebum_regulation",
+    "acne_reduction",
+    "unclogged_pores",
+    "reduced_redness",
+    "barrier_support",
+    "uv_protection",
+    "improved_hydration",
+    "improved_transepidermal_water_loss",
+    "improved_skin_tone",
+    "improved_skin_texture",
+    "reduced_wrinkles",
+    "reduced_pore_size",
+    "reduced_fine_lines",
+    "reduced_signs_of_aging",
+    "reduced_sun_damage",
+    "antioxidant_support",
+    "cleansing",
+    "skin_brightening",
+    "lip_plumpness",
+    "reduced_hyperpigmentation",
+]
+
+AmbiguousTerms = ["visible_shine"]
+
 SkinConcern = Literal[
+    "acne",
+    "dark_spots",
     "redness",
     "dryness",
-    "barrier_support",
+    "itchiness",
     "blemishes",
     "hyperpigmentation",
     "uneven_skin_tone",
-    "uv_protection",
     "signs_of_congestion",
-    "visible_shine",
-    "crow's_feet",
+    "clogged_pores",
+    "enlarged_pores",
     "dehydration",
+    "excess_oil",
+    "fine_lines",
+    "crow's_feet",
+    "transepidermal_water_loss",
+    "loss_of_firmness",
     "early_signs_of_aging",
     "advanced_signs_of_aging",
     "dark_circles",
     "puffiness",
     "dullness",
     "texture_irregularities",
-    "antioxidant_support",
-    "cleansing",
     "wrinkles",
-    "lip_plumpness",
-    "hair",
+    "thin_lips",
 ]
 
 SkinTexture = Literal["smooth", "slightly-rough", "rough", "bumpy", "pitted", "pimply"]

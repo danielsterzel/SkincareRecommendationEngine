@@ -10,13 +10,7 @@ import {
 
 import { SkinPlaquet } from "../SkinPlaquet";
 import { Card } from "@/app/base-components/Card";
-import {
-  Droplets,
-  Layers,
-  Sparkle,
-  Waves,
-  type LucideIcon,
-} from "lucide-react";
+import { Droplets, Layers, Waves, type LucideIcon } from "lucide-react";
 import { CosmeticCategory } from "@/lib/cosmetics/types";
 import { Product } from "@/lib/initial-analysis/analysis-schemas";
 import { cn } from "@/lib/cn";
@@ -38,12 +32,14 @@ export function HeroImage() {
     <MotionCard
       ref={ref}
       style={reduceMotion ? undefined : { scale }}
-      className="flex w-full max-w-[1200px] origin-top flex-col gap-3 p-3"
+      className="flex w-full max-w-[1200px] origin-top flex-col gap-3 p-3 sm:p-4"
     >
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[400px_1fr] lg:gap-12">
         <div className="mt-2 flex flex-col gap-3 p-2">
           <StepBadge num={1} />
-          <h1 className="text-4xl font-semibold">How can we help you today?</h1>
+          <h2 className="text-[30px] font-semibold leading-tight tracking-[-0.02em]">
+            Tell us how your skin has been.
+          </h2>
           <UserMessage />
           <StoryPath />
         </div>
@@ -67,18 +63,7 @@ export function HeroImage() {
           <div className="flex flex-col gap-3 px-2 pb-1">
             <div className="mt-4 flex items-center gap-2">
               <StepBadge num={3} />
-              <motion.div
-                animate={{ rotate: 180 }}
-                transition={{
-                  duration: 0.6,
-                  ease: "easeInOut",
-                  repeatDelay: 4,
-                  repeat: Infinity,
-                }}
-              >
-                <Sparkle className="w-6 h-6" strokeWidth={1.6} />
-              </motion.div>
-              <span className="font-semibold text-lg">
+              <span className="text-lg font-semibold">
                 Products that suit you
               </span>
             </div>
@@ -134,17 +119,17 @@ function ChoosenProductsForYou() {
       {PRODUCTS.map((p, idx) => (
         <div
           key={p.product.name}
-          className="flex min-w-0 flex-col gap-1 rounded-2xl bg-stone-50 px-3 py-2"
+          className="flex min-w-0 flex-col gap-1 rounded-[18px] bg-ink/[0.04] px-4 py-3"
         >
-          <span className="text-[10px] uppercase text-neutral-500">
+          <span className="text-[12px] capitalize text-muted">
             {p.category}
           </span>
           <h3 className="truncate text-sm font-medium">{p.product.name}</h3>
-          <span className="truncate text-xs text-neutral-500">
+          <span className="truncate text-xs text-muted">
             {p.product.brand}
           </span>
           <div className="mt-1 flex items-center gap-2">
-            <div className="h-1 flex-1 overflow-hidden rounded-full bg-neutral-200">
+            <div className="h-1 flex-1 overflow-hidden rounded-full bg-ink/10">
               <motion.div
                 initial={{ scaleX: 0 }}
                 whileInView={{ scaleX: p.product.wsmScore }}
@@ -154,10 +139,10 @@ function ChoosenProductsForYou() {
                   delay: idx * 0.15,
                   ease: "easeOut",
                 }}
-                className="h-full w-full origin-left rounded-full bg-charcoal"
+                className="h-full w-full origin-left rounded-full bg-ink"
               />
             </div>
-            <span className="text-xs tabular-nums text-neutral-600">
+            <span className="text-xs tabular-nums text-muted">
               {toPercentStr(p.product.wsmScore)}
             </span>
           </div>
@@ -171,7 +156,7 @@ function StepBadge({ num, className }: { num: number; className?: string }) {
   return (
     <span
       className={cn(
-        "w-6 p-1 h-6 text-xs text-secondary flex justify-center items-center rounded-full border border-neutral-300",
+        "flex size-6 items-center justify-center rounded-full bg-ink/[0.06] text-xs font-medium text-muted",
         className,
       )}
     >
@@ -213,9 +198,9 @@ function UserMessage() {
 
   return (
     <div className="mt-4 flex flex-col gap-3">
-      <div className="relative grid grid-cols-2 rounded-full bg-stone-100 p-1">
+      <div className="relative grid grid-cols-2 rounded-full bg-ink/[0.055] p-1">
         <motion.span
-          className="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-white shadow-sm"
+          className="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-surface shadow-lift"
           animate={{ x: active === "Last week" ? "100%" : "0%" }}
           transition={{ type: "spring", duration: 0.4, bounce: 0.15 }}
         />
@@ -224,8 +209,8 @@ function UserMessage() {
             key={period}
             onClick={() => setActive(period)}
             className={cn(
-              "relative cursor-pointer rounded-full px-3 py-1 text-sm",
-              active === period ? "text-primary" : "text-neutral-500",
+              "relative h-8 rounded-full px-3 text-sm font-medium transition-colors",
+              active === period ? "text-ink" : "text-muted hover:text-ink",
             )}
           >
             {period}
@@ -238,7 +223,7 @@ function UserMessage() {
         initial="hidden"
         animate="show"
         variants={{ show: { transition: { staggerChildren: 0.05 } } }}
-        className="rounded-2xl rounded-tl-md bg-stone-50 p-4 text-lg leading-relaxed"
+        className="rounded-[20px] rounded-tl-md bg-ink/[0.04] p-4 text-[17px] leading-relaxed"
       >
         {words.map((word, idx) => (
           <motion.span
@@ -275,7 +260,7 @@ function UserMessage() {
               hidden: { opacity: 0, y: 6 },
               show: { opacity: 1, y: 0 },
             }}
-            className="flex items-center gap-1.5 rounded-full border border-neutral-200 px-3 py-1 text-sm text-neutral-700"
+            className="flex items-center gap-1.5 rounded-full bg-ink/[0.055] px-3 py-1 text-sm text-ink"
           >
             <Icon className="h-3.5 w-3.5" strokeWidth={1.8} />
             {label}
@@ -300,8 +285,8 @@ function StoryPath() {
           key={step}
           className={
             idx === 0
-              ? "flex items-center gap-3 text-sm text-primary"
-              : "flex items-center gap-3 text-sm text-neutral-400"
+              ? "flex items-center gap-3 text-sm text-ink"
+              : "flex items-center gap-3 text-sm text-faint"
           }
         >
           <StepBadge num={idx + 1} />

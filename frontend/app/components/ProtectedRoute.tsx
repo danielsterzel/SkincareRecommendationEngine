@@ -3,7 +3,7 @@
 import { useMe } from "@/lib/hooks/useMe";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { LoaderCircle } from "lucide-react";
+import { Spinner } from "@/app/ui/Spinner";
 
 export function ProtectedRoute({
   children,
@@ -20,9 +20,12 @@ export function ProtectedRoute({
 
   if (isPending) {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-offwhite text-ink">
-        <LoaderCircle className="size-6 animate-spin" />
-        <p className="text-sm text-secondary">Checking your session…</p>
+      <div
+        role="status"
+        className="flex min-h-dvh items-center justify-center bg-canvas text-muted"
+      >
+        <Spinner />
+        <span className="sr-only">Checking your session</span>
       </div>
     );
   }

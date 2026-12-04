@@ -1,16 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { ArrowLeft } from "lucide-react";
 import { ProtectedRoute } from "../components/ProtectedRoute";
-import type {
-  SensitiveAnswer,
-  Skin,
-  SkinProblem,
-} from "@/lib/initial-analysis/analysis-types";
+import type { Skin, SkinProblem } from "@/lib/initial-analysis/analysis-types";
 import {
   AnalysisNavigation,
+  getStepIndex,
   type AnalysisStep,
 } from "@/lib/initial-analysis/analysis-steps";
 import { useSkinProfile } from "../components/initial-analysis/SkinProfileContext";
@@ -22,54 +19,45 @@ import { SkinSensitivity } from "../components/initial-analysis/SkinSensitivity"
 import { AdditionalDetails } from "../components/initial-analysis/AdditionalDetails";
 import { QuickSummaryStep } from "../components/initial-analysis/QuickSummaryStep";
 import { Routine } from "../components/initial-analysis/Routine";
-import { ProfileCompletionProgress } from "../components/initial-analysis/SkinProfileCard";
-import { Card } from "../base-components/Card";
+import { ProfileLedger } from "../components/initial-analysis/ProfileLedger";
+import { FlowHeader } from "../components/initial-analysis/FlowHeader";
+import { Button } from "../ui/Button";
 
-const STEP_COPY: Record<AnalysisStep, { title: string; description: string }> =
+type QuestionStep = Exclude<AnalysisStep, "routine">;
+
+const QUESTION_COUNT = getStepIndex("routine");
+
+const STEP_COPY: Record<QuestionStep, { title: string; description: string }> =
   {
     "skin-concerns": {
-      title: "What are you noticing?",
+      title: "What would you like to work on?",
       description:
-        "Share with us any concerns you might have with your skin, later on you can type in additional details about what troubles you.",
+        "Choose everything that applies. You can describe it in your own words later.",
     },
     "skin-type": {
-      title: "What's your skin type?",
+      title: "How would you describe your skin?",
       description:
-        "Your skin type decides which cleansers, moisturizers, serums and sunscreens will work for you. Pick what feels closest. Not sure? That's fine, we'll still build a great routine.",
+        "Pick the closest match. If you're unsure, we'll work it out from your other answers.",
     },
     "skin-sensitivity": {
-      title: "How sensitive is your skin?",
-      description:
-        "Tell us how your skin reacts to new products. We'll skip ingredients that could irritate it.",
+      title: "How does your skin react to new products?",
+      description: "This decides how gentle your routine needs to be.",
     },
     "additional-details": {
       title: "Anything else we should know?",
       description:
-        "Your own words help us catch what the questions missed. Skip it if nothing comes to mind.",
+        "Allergies, products you already use, things that irritated your skin. Optional, but it helps.",
     },
     summary: {
       title: "Here's what we understood",
-      description: "Check it before we build your routine.",
-    },
-    routine: {
-      title: "Your routine",
-      description: "Built around your skin, step by step.",
+      description: "Check it over before we build your routine.",
     },
   };
 
-const SENSITIVITY_NOTES: Record<SensitiveAnswer, string> = {
-  very_high:
-    "We'll leave out fragrance and strong acids, and lean on soothing ingredients.",
-  high: "We'll keep actives gentle and skip ingredients known to sting.",
-  mild: "Tell us which ingredients in the next step and we'll keep them out.",
-  low: "Your skin is resilient, so stronger actives are on the table.",
-  unknown: "No problem, we'll start gentle and keep things safe.",
-};
-
 const stepVariants = {
-  enter: (direction: 1 | -1) => ({ opacity: 0, x: direction * 24 }),
+  enter: (direction: 1 | -1) => ({ opacity: 0, x: direction * 20 }),
   center: { opacity: 1, x: 0 },
-  exit: (direction: 1 | -1) => ({ opacity: 0, x: direction * -24 }),
+  exit: (direction: 1 | -1) => ({ opacity: 0, x: direction * -20 }),
 };
 
 export default function InitialAnalysis() {
@@ -77,17 +65,14 @@ export default function InitialAnalysis() {
   const [direction, setDirection] = useState<1 | -1>(1);
   const [concerns, setConcerns] = useState<SkinProblem[]>([]);
   const [choosenSkinType, setChoosenSkinType] = useState<Skin | null>(null);
-  const [summaryConfirmed, setSummaryConfirmed] = useState(false);
   const { skinProfile } = useSkinProfile();
   const summary = useQuickSummary();
   const analysis = useInitialAnalysis();
 
   const { previous: previousStep, next: nextStep } =
     AnalysisNavigation[currentStep];
-  const continueBlocked =
-    currentStep === "skin-concerns" && concerns.length === 0;
-  const canBuildRoutine =
-    concerns.length > 0 && summary.isSuccess && summaryConfirmed;
+  const stepIndex = getStepIndex(currentStep);
+  const hasNotes = Boolean(skinProfile.other?.trim());
 
   const updateConcerns = (concern: SkinProblem) => {
     setConcerns((prev) =>
@@ -100,6 +85,7 @@ export default function InitialAnalysis() {
   const goToStep = (step: AnalysisStep, dir: 1 | -1) => {
     setDirection(dir);
     setCurrentStep(step);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const userInput = () => ({
@@ -110,8 +96,8 @@ export default function InitialAnalysis() {
 
   const goNext = () => {
     if (!nextStep) return;
+    if (currentStep === "skin-concerns" && concerns.length === 0) return;
     if (currentStep === "additional-details") {
-      setSummaryConfirmed(false);
       summary.mutate(userInput());
     }
     goToStep(nextStep, 1);
@@ -122,55 +108,34 @@ export default function InitialAnalysis() {
     goToStep("routine", 1);
   };
 
+  const optionalAnswered: Partial<Record<AnalysisStep, boolean>> = {
+    "skin-type": choosenSkinType !== null,
+    "skin-sensitivity": skinProfile.sensitive !== undefined,
+    "additional-details": hasNotes,
+  };
+  const canSkip = optionalAnswered[currentStep] === false;
+
   return (
     <ProtectedRoute>
-      <main className="min-h-screen flex items-center justify-center px-6 py-12 bg-slate-100">
-        <Card className="w-full max-w-5xl h-[640px] grid grid-cols-[400px_1fr] overflow-hidden">
-          <div className="flex flex-col gap-8 p-12">
-            <span className="tracking-tight text-2xl font-medium text-neutral-400">
-              Aurelia
-            </span>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={currentStep}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.25, ease: "easeInOut" }}
-                className="flex flex-col"
-              >
-                <h1 className="mt-8 text-2xl font-medium">
-                  {STEP_COPY[currentStep].title}
-                </h1>
-                <p className="mt-3 text-sm text-neutral-600 max-w-md">
-                  {STEP_COPY[currentStep].description}
-                </p>
-              </motion.div>
-            </AnimatePresence>
-            <div className="min-h-16">
-              <AnimatePresence mode="wait" initial={false}>
-                {currentStep === "skin-sensitivity" &&
-                  skinProfile.sensitive && (
-                    <motion.p
-                      key={skinProfile.sensitive}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.2, ease: "easeOut" }}
-                      className="text-sm font-medium text-primary max-w-xs"
-                    >
-                      {SENSITIVITY_NOTES[skinProfile.sensitive]}
-                    </motion.p>
-                  )}
-              </AnimatePresence>
-            </div>
+      <div className="flex min-h-dvh flex-col bg-canvas">
+        <FlowHeader completed={stepIndex} total={QUESTION_COUNT} />
 
-            <div className="mt-auto">
-              <ProfileCompletionProgress currentStep={currentStep} />
-            </div>
-          </div>
-          <div className="min-h-0 border-l border-neutral-200 px-12 pb-12 pt-36 flex flex-col">
-            <div className="-mx-3 px-3 flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
+        {currentStep === "routine" ? (
+          <motion.main
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto w-full max-w-6xl flex-1 px-5 pb-16 pt-6 sm:px-8 lg:px-12 lg:pt-12"
+          >
+            <Routine
+              analysis={analysis}
+              onRetry={buildRoutine}
+              onBack={() => goToStep("summary", -1)}
+            />
+          </motion.main>
+        ) : (
+          <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-36 pt-6 sm:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-20 lg:px-12 lg:pb-20 lg:pt-12">
+            <section className="max-w-[640px]">
               <AnimatePresence mode="wait" custom={direction} initial={false}>
                 <motion.div
                   key={currentStep}
@@ -179,78 +144,95 @@ export default function InitialAnalysis() {
                   initial="enter"
                   animate="center"
                   exit="exit"
-                  transition={{ duration: 0.25, ease: "easeInOut" }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  {currentStep === "skin-concerns" && (
-                    <SkinConcerns
-                      concerns={concerns}
-                      updateConcerns={updateConcerns}
-                    />
-                  )}
-                  {currentStep === "skin-type" && (
-                    <SkinType
-                      choosenSkinType={choosenSkinType}
-                      setChoosenSkinType={setChoosenSkinType}
-                    />
-                  )}
-                  {currentStep === "skin-sensitivity" && <SkinSensitivity />}
-                  {currentStep === "additional-details" && (
-                    <AdditionalDetails onSubmitSummary={goNext} />
-                  )}
-                  {currentStep === "summary" && (
-                    <QuickSummaryStep
-                      summary={summary}
-                      confirmed={summaryConfirmed}
-                      onConfirm={() => setSummaryConfirmed(true)}
-                      onEdit={() => goToStep("additional-details", -1)}
-                    />
-                  )}
-                  {currentStep === "routine" && <Routine analysis={analysis} />}
+                  <p className="text-[13px] font-medium text-muted">
+                    Step {stepIndex + 1} of {QUESTION_COUNT}
+                  </p>
+                  <h1 className="mt-2 text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-balance sm:text-[34px]">
+                    {STEP_COPY[currentStep].title}
+                  </h1>
+                  <p className="mt-3 max-w-[52ch] text-[15px] leading-relaxed text-muted">
+                    {STEP_COPY[currentStep].description}
+                  </p>
+
+                  <div className="mt-8 sm:mt-10">
+                    {currentStep === "skin-concerns" && (
+                      <SkinConcerns
+                        concerns={concerns}
+                        updateConcerns={updateConcerns}
+                      />
+                    )}
+                    {currentStep === "skin-type" && (
+                      <SkinType
+                        choosenSkinType={choosenSkinType}
+                        setChoosenSkinType={setChoosenSkinType}
+                      />
+                    )}
+                    {currentStep === "skin-sensitivity" && <SkinSensitivity />}
+                    {currentStep === "additional-details" && (
+                      <AdditionalDetails onSubmitSummary={goNext} />
+                    )}
+                    {currentStep === "summary" && (
+                      <QuickSummaryStep
+                        summary={summary}
+                        onRetry={() => summary.mutate(userInput())}
+                      />
+                    )}
+                  </div>
                 </motion.div>
               </AnimatePresence>
-            </div>
 
-            <nav className="mt-6 shrink-0 flex items-center justify-between">
-              {previousStep ? (
-                <button
-                  type="button"
-                  onClick={() => goToStep(previousStep, -1)}
-                  className="cursor-pointer flex items-center gap-2 h-12 px-4 -ml-4 rounded-full text-secondary font-medium hover:text-primary hover:bg-black/5"
-                >
-                  <ArrowLeft size={18} />
-                  Back
-                </button>
-              ) : (
-                <span />
-              )}
+              <div className="fixed inset-x-0 bottom-0 z-30 bg-linear-to-t from-canvas from-60% to-canvas/0 px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-8 sm:px-8 lg:static lg:mt-12 lg:bg-none lg:p-0">
+                <div className="mx-auto flex max-w-[640px] items-center justify-between gap-3 lg:mx-0">
+                  {previousStep ? (
+                    <Button
+                      variant="ghost"
+                      size="lg"
+                      onClick={() => goToStep(previousStep, -1)}
+                      className="-ml-3 px-4"
+                    >
+                      <ArrowLeft className="size-[18px]" strokeWidth={1.8} />
+                      {currentStep === "summary" ? "Edit answers" : "Back"}
+                    </Button>
+                  ) : (
+                    <span />
+                  )}
 
-              {currentStep === "summary" ? (
-                <button
-                  type="button"
-                  disabled={!canBuildRoutine}
-                  onClick={buildRoutine}
-                  className="cursor-pointer flex items-center gap-2 h-12 px-7 rounded-full bg-primary text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  Build my Routine
-                  <ArrowRight size={18} />
-                </button>
-              ) : (
-                nextStep && (
-                  <button
-                    type="button"
-                    disabled={continueBlocked}
-                    onClick={goNext}
-                    className="cursor-pointer flex items-center gap-2 h-12 px-7 rounded-full bg-primary text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    Continue
-                    <ArrowRight size={18} />
-                  </button>
-                )
-              )}
-            </nav>
-          </div>
-        </Card>
-      </main>
+                  {currentStep === "summary" ? (
+                    <Button
+                      size="lg"
+                      disabled={!summary.isSuccess || concerns.length === 0}
+                      onClick={buildRoutine}
+                      className="max-sm:flex-1"
+                    >
+                      Build my routine
+                    </Button>
+                  ) : (
+                    <Button
+                      size="lg"
+                      variant={canSkip ? "secondary" : "primary"}
+                      disabled={currentStep === "skin-concerns" && concerns.length === 0}
+                      onClick={goNext}
+                      className="min-w-32 max-sm:flex-1"
+                    >
+                      {canSkip ? "Skip" : "Continue"}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            <aside className="hidden lg:sticky lg:top-8 lg:block">
+              <ProfileLedger
+                currentStep={currentStep}
+                concerns={concerns}
+                skinType={choosenSkinType}
+              />
+            </aside>
+          </main>
+        )}
+      </div>
     </ProtectedRoute>
   );
 }

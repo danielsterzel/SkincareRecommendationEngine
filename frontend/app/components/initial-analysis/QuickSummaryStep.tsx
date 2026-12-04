@@ -1,196 +1,153 @@
 "use client";
-import {
-  Ban,
-  Check,
-  FlaskConical,
-  Search,
-  ShieldAlert,
-  Trophy,
-  type LucideIcon,
-} from "lucide-react";
-import { UseMutationResult } from "@tanstack/react-query";
-import {
+
+import type { UseMutationResult } from "@tanstack/react-query";
+import { motion } from "motion/react";
+import type {
   QuickSummary,
-  SkinSensitivity,
   UserSkinInformationInput,
 } from "@/lib/initial-analysis/analysis-schemas";
-import { Card } from "@/app/base-components/Card";
-import { QuickSummarySkeleton } from "./QuickSummarySkeleton";
+import { sensitivityLabels } from "@/lib/initial-analysis/analysis-labels";
+import { humanize } from "@/lib/format";
+import { Button } from "@/app/ui/Button";
+import { cn } from "@/lib/cn";
 
-// Keys of QuickSummary whose value is a plain list of strings
-type StringArrayKeys<T> = {
-  [K in keyof T]: T[K] extends string[] ? K : never;
-}[keyof T];
-
-const sensitivityLabels: Record<SkinSensitivity, string> = {
-  very_high: "Very sensitive",
-  high: "Sensitive",
-  mild: "Slightly sensitive",
-  low: "Not sensitive",
-  unknown: "",
-};
-
-type ChipSection = {
-  key: StringArrayKeys<QuickSummary>;
-  category: string;
-  title: string;
-  icon: LucideIcon;
-};
-
-const CHIP_SECTIONS: ChipSection[] = [
-  {
-    key: "identifiedConcerns",
-    category: "Concerns",
-    title: "Found issues",
-    icon: Search,
-  },
-  { key: "goals", category: "Goals", title: "What you want", icon: Trophy },
-  { key: "avoid", category: "Avoid", title: "Keep away from", icon: Ban },
-];
+type SummaryRow = { label: string; items: string[] };
 
 export function QuickSummaryStep({
   summary,
-  confirmed,
-  onConfirm,
-  onEdit,
+  onRetry,
 }: {
   summary: UseMutationResult<QuickSummary, Error, UserSkinInformationInput>;
-  confirmed: boolean;
-  onConfirm: () => void;
-  onEdit: () => void;
+  onRetry: () => void;
 }) {
-  return (
-    <div className="w-full flex-1 min-h-0 flex flex-col gap-3">
-      <div className="-mx-2 px-2 pb-3 flex-1 min-h-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {summary.isError ? (
-          <p className="text-sm text-secondary">
-            Couldn&apos;t generate your summary. Go back and try again.
+  if (summary.isError) {
+    return (
+      <div className="flex flex-col items-start gap-4 rounded-[24px] bg-surface p-6">
+        <div>
+          <p className="text-[15px] font-medium">
+            We couldn&apos;t read your answers just now.
           </p>
-        ) : summary.isSuccess ? (
-          <Summary quickSummary={summary.data} />
-        ) : (
-          <QuickSummarySkeleton />
-        )}
+          <p className="mt-1 text-sm text-muted">
+            Nothing is lost. Try again, or go back and edit them.
+          </p>
+        </div>
+        <Button variant="secondary" size="sm" onClick={onRetry}>
+          Try again
+        </Button>
       </div>
+    );
+  }
 
-      {summary.isSuccess && (
-        <FeedbackBar
-          confirmed={confirmed}
-          onConfirm={onConfirm}
-          onEdit={onEdit}
-        />
-      )}
-    </div>
-  );
-}
+  if (!summary.isSuccess) return <SummarySkeleton />;
 
-function FeedbackBar({
-  confirmed,
-  onConfirm,
-  onEdit,
-}: {
-  confirmed: boolean;
-  onConfirm: () => void;
-  onEdit: () => void;
-}) {
-  return (
-    <div className="shrink-0 flex items-center justify-between gap-3 py-1.5">
-      <span className="text-xs text-secondary">
-        {confirmed
-          ? "Great, you're ready to build your routine"
-          : "Does this look right?"}
-      </span>
-      <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={onEdit}
-          className="cursor-pointer h-8 px-3 rounded-full border-[0.5px] border-neutral-300 bg-white text-xs font-medium transition-colors hover:bg-black/5"
-        >
-          Not quite right
-        </button>
-        <button
-          type="button"
-          onClick={onConfirm}
-          disabled={confirmed}
-          className="cursor-pointer h-8 px-3 rounded-full bg-primary text-white text-xs font-medium flex items-center gap-1 transition-opacity disabled:cursor-default"
-        >
-          {confirmed && <Check className="w-3 h-3" />}
-          {confirmed ? "Confirmed" : "Looks good"}
-        </button>
-      </div>
-    </div>
-  );
+  return <Summary quickSummary={summary.data} />;
 }
 
 function Summary({ quickSummary }: { quickSummary: QuickSummary }) {
-  const routineItems = quickSummary.currentRoutine.map(routineLabel);
+  const rows: SummaryRow[] = [
+    { label: "Concerns", items: quickSummary.identifiedConcerns },
+    { label: "Goals", items: quickSummary.goals },
+    { label: "Keep away from", items: quickSummary.avoid },
+    {
+      label: "Sensitivity",
+      items:
+        quickSummary.skinSensitivity === "unknown"
+          ? []
+          : [sensitivityLabels[quickSummary.skinSensitivity]],
+    },
+    {
+      label: "You use now",
+      items: quickSummary.currentRoutine.map(routineLabel),
+    },
+  ].filter((row) => row.items.length > 0);
 
   return (
-    <div className="flex flex-col gap-3">
-      <span className="w-fit pb-0.5 text-secondary uppercase text-xs">
-        Our Summary
-      </span>
-      <h3 className="text-xl font-semibold">Check if everything is in order</h3>
+    <motion.div
+      initial="hidden"
+      animate="show"
+      variants={{ show: { transition: { staggerChildren: 0.06 } } }}
+      className="flex flex-col gap-6"
+    >
       {quickSummary.note && (
-        <p className="text-sm text-secondary">{quickSummary.note}</p>
+        <motion.p
+          variants={fadeUp}
+          className="max-w-[60ch] text-[17px] leading-[1.6] text-ink sm:text-[18px]"
+        >
+          {quickSummary.note}
+        </motion.p>
       )}
 
-      {CHIP_SECTIONS.map(({ key, ...section }) => (
-        <SummaryCard key={key} {...section} items={quickSummary[key]} />
-      ))}
-      {quickSummary.skinSensitivity !== "unknown" && (
-        <SummaryCard
-          category="Sensitivity"
-          title="How your skin reacts"
-          icon={ShieldAlert}
-          items={[sensitivityLabels[quickSummary.skinSensitivity]]}
-        />
-      )}
-      <SummaryCard
-        category="Routine"
-        title="What you use now"
-        icon={FlaskConical}
-        items={routineItems}
-      />
+      <dl className="rounded-[24px] bg-surface px-5 sm:px-6">
+        {rows.map((row, index) => (
+          <motion.div
+            key={row.label}
+            variants={fadeUp}
+            className={cn(
+              "grid gap-2 py-4 sm:grid-cols-[150px_1fr] sm:gap-6",
+              index > 0 && "border-t border-line",
+            )}
+          >
+            <dt className="pt-1 text-[13px] text-muted">{row.label}</dt>
+            <dd className="flex flex-wrap gap-1.5">
+              {row.items.map((item) => (
+                <span
+                  key={item}
+                  className="rounded-full bg-ink/[0.055] px-3 py-1 text-[14px] leading-6 text-ink"
+                >
+                  {humanize(item)}
+                </span>
+              ))}
+            </dd>
+          </motion.div>
+        ))}
+      </dl>
+    </motion.div>
+  );
+}
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 8 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] as const },
+  },
+};
+
+function SummarySkeleton() {
+  return (
+    <div role="status" className="flex flex-col gap-6">
+      <span className="sr-only">Reading your answers</span>
+      <div className="flex flex-col gap-2.5">
+        <span className="skeleton h-4 w-full rounded-full" />
+        <span className="skeleton h-4 w-[92%] rounded-full" />
+        <span className="skeleton h-4 w-[64%] rounded-full" />
+      </div>
+      <div className="flex flex-col rounded-[24px] bg-surface px-5 sm:px-6">
+        {[0.5, 0.35, 0.42].map((width, index) => (
+          <div
+            key={index}
+            className={cn(
+              "grid items-center gap-3 py-4 sm:grid-cols-[150px_1fr] sm:gap-6",
+              index > 0 && "border-t border-line",
+            )}
+          >
+            <span className="skeleton h-3 w-20 rounded-full" />
+            <span
+              className="skeleton h-7 rounded-full"
+              style={{ width: `${width * 100}%` }}
+            />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
-function SummaryCard({
-  category,
-  title,
-  icon: Icon,
-  items,
-}: Omit<ChipSection, "key"> & { items: string[] }) {
-  // Nothing to show, e.g. the user didn't mention anything to avoid
-  if (items.length === 0) return null;
-
-  return (
-    <Card className="flex flex-col p-4 bg-stone-100">
-      <div className="flex items-center justify-between">
-        <Icon className="w-3 h-3" />
-        <span className="text-xs text-secondary">{category}</span>
-      </div>
-      <div className="mt-2 flex flex-col items-start gap-1">
-        <h4 className="font-semibold">{title}</h4>
-        <div className="flex flex-wrap items-center gap-1">
-          {items.map((item) => (
-            <span
-              key={item}
-              className="rounded-full border-[0.5px] border-neutral-300 bg-white px-3 py-1 text-xs font-medium capitalize"
-            >
-              {item}
-            </span>
-          ))}
-        </div>
-      </div>
-    </Card>
-  );
-}
-
-// "Retinol · evening": most specific name we have, plus time of day when known
 function routineLabel(item: QuickSummary["currentRoutine"][number]): string {
   const name =
     item.productName ?? item.activeIngredient ?? item.brand ?? "Product";
-  return item.timeOfDay === "unknown" ? name : `${name} · ${item.timeOfDay}`;
+  return item.timeOfDay === "unknown" || item.timeOfDay === "both"
+    ? name
+    : `${name}, ${item.timeOfDay}`;
 }

@@ -1,8 +1,26 @@
 "use client";
-import { type SkinProblem } from "@/lib/initial-analysis/analysis-types";
-import { NoFillAnimatedCheck } from "./AnimatedCheck";
+
 import { motion } from "motion/react";
+import { Check } from "lucide-react";
+import { cn } from "@/lib/cn";
+import type { SkinProblem } from "@/lib/initial-analysis/analysis-types";
+import { skinProblemLabels } from "@/lib/initial-analysis/analysis-labels";
 import { useSkinProfile } from "./SkinProfileContext";
+
+type ConcernOption = {
+  id: SkinProblem;
+  hint: string;
+};
+
+const CONCERNS: ConcernOption[] = [
+  { id: "redness", hint: "Flushing, irritation" },
+  { id: "dryness", hint: "Tightness, flaking" },
+  { id: "acne", hint: "Breakouts, blemishes" },
+  { id: "dark-spots", hint: "Marks, uneven tone" },
+  { id: "clogged-pores", hint: "Blackheads, congestion" },
+  { id: "other", hint: "Describe it in step 4" },
+];
+
 export function SkinConcerns({
   concerns,
   updateConcerns,
@@ -10,126 +28,97 @@ export function SkinConcerns({
   concerns: SkinProblem[];
   updateConcerns: (concern: SkinProblem) => void;
 }) {
-  const { skinProfile, toggleFeature, toggleArrayFeature } = useSkinProfile();
+  const { toggleFeature, toggleArrayFeature } = useSkinProfile();
+
+  function toggle(concern: SkinProblem) {
+    if (concern === "redness") toggleArrayFeature("tone", "redness");
+    if (concern === "dryness") toggleFeature("hydration", "dry");
+    if (concern === "acne") toggleArrayFeature("texture", "pimply");
+    if (concern === "dark-spots") toggleArrayFeature("tone", "discolored");
+    if (concern === "clogged-pores") toggleArrayFeature("texture", "bumpy");
+    updateConcerns(concern);
+  }
 
   return (
-    <div className="w-full flex flex-col gap-5">
-      <div className="flex justify-between items-center">
-        <p className="text-base cursor-default font-medium">
-          Select all that apply
-        </p>
-      </div>
-
-      <div className="w-full flex items-center gap-3">
-        <div className="w-full grid grid-rows-2 gap-3">
-          <div className="grid grid-cols-3 gap-3">
-            <SkinProblemBadge
-              selected={concerns.includes("redness")}
-              problem="Redness"
-              skinTargets={["Skin", "Tone"]}
-              includeProblem={() => {
-                toggleArrayFeature("tone", "redness");
-                updateConcerns("redness");
-              }}
+    <div className="flex flex-col gap-4">
+      <ul
+        aria-label="Skin concerns"
+        className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3"
+      >
+        {CONCERNS.map(({ id, hint }) => (
+          <li key={id}>
+            <ConcernTile
+              label={skinProblemLabels[id]}
+              hint={hint}
+              selected={concerns.includes(id)}
+              onToggle={() => toggle(id)}
             />
-            <SkinProblemBadge
-              selected={concerns.includes("dryness")}
-              problem="Dryness"
-              skinTargets={["Hydration"]}
-              includeProblem={() => {
-                toggleFeature("hydration", "dry");
-                updateConcerns("dryness");
-              }}
-            />
-            <SkinProblemBadge
-              selected={concerns.includes("acne")}
-              problem="Acne"
-              skinTargets={["Skin", "Texture"]}
-              includeProblem={() => {
-                toggleArrayFeature("texture", "pimply");
-                updateConcerns("acne");
-              }}
-            />
-          </div>
-          <div className="grid grid-cols-3 gap-3">
-            <SkinProblemBadge
-              selected={concerns.includes("dark-spots")}
-              problem="Dark Spots"
-              skinTargets={["Skin", "Tone"]}
-              includeProblem={() => {
-                toggleArrayFeature("tone", "discolored");
-                updateConcerns("dark-spots");
-              }}
-            />
-            <SkinProblemBadge
-              selected={concerns.includes("clogged-pores")}
-              problem="Clogged Pores"
-              skinTargets={["Skin", "Texture"]}
-              includeProblem={() => {
-                toggleArrayFeature("texture", "bumpy");
-                updateConcerns("clogged-pores");
-              }}
-            />
-            <SkinProblemBadge
-              type="secondary"
-              selected={concerns.includes("other")}
-              problem="Something else"
-              skinTargets={["Not listed here"]}
-              includeProblem={() => {
-                toggleFeature("other", "Other");
-                updateConcerns("other");
-              }}
-            />
-          </div>
-        </div>
-      </div>
+          </li>
+        ))}
+      </ul>
+      <p aria-live="polite" className="h-5 text-[13px] text-muted">
+        {concerns.length === 0
+          ? "Choose at least one to continue"
+          : `${concerns.length} selected`}
+      </p>
     </div>
   );
 }
 
-function SkinProblemBadge({
-  problem,
-  type,
-  skinTargets,
-  includeProblem,
+function ConcernTile({
+  label,
+  hint,
   selected,
+  onToggle,
 }: {
-  problem: string;
-  type?: "secondary";
-  skinTargets: string[];
-  includeProblem: () => void;
+  label: string;
+  hint: string;
   selected: boolean;
+  onToggle: () => void;
 }) {
   return (
     <motion.button
       type="button"
-      onClick={includeProblem}
       aria-pressed={selected}
-      className={`relative py-6 w-full min-w-0
-      transition-colors duration-300 cursor-pointer rounded-3xl
-      flex flex-col items-center justify-center bg-stone-100
-      text-primary hover:bg-stone-200
-    `}
-    >
-      <div className="w-full px-5 flex flex-col items-center gap-1">
-        <h3 className="text-base font-medium">{problem}</h3>
-        <div className="flex items-center gap-1.5 text-secondary text-xs">
-          {skinTargets.map((skinTargetPart, idx) => {
-            if (idx === skinTargets.length - 1) {
-              return <p key={idx}>{skinTargetPart}</p>;
-            }
-            return (
-              <div key={idx} className="flex items-center gap-1.5">
-                <p>{skinTargetPart}</p>
-                <div className="w-[3px] h-[3px] rounded-full bg-neutral-500" />
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      {selected && (
-        <NoFillAnimatedCheck className="absolute top-3 right-3 w-4 h-4 text-primary" />
+      onClick={onToggle}
+      whileTap={{ scale: 0.97 }}
+      transition={{ type: "spring", stiffness: 600, damping: 32 }}
+      className={cn(
+        "flex h-[118px] w-full flex-col justify-between rounded-[22px] p-4 text-left transition-[background-color,color,box-shadow] duration-200 sm:h-[128px] sm:p-5",
+        selected
+          ? "bg-ink text-white"
+          : "bg-surface text-ink hover:shadow-lift",
       )}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          "flex size-6 items-center justify-center self-end rounded-full transition-[background-color,box-shadow] duration-200",
+          selected
+            ? "bg-white text-ink"
+            : "shadow-[inset_0_0_0_1.5px_rgb(23_22_21/0.16)]",
+        )}
+      >
+        <motion.span
+          initial={false}
+          animate={{ scale: selected ? 1 : 0, opacity: selected ? 1 : 0 }}
+          transition={{ type: "spring", stiffness: 600, damping: 30 }}
+          className="flex"
+        >
+          <Check className="size-3.5" strokeWidth={3} />
+        </motion.span>
+      </span>
+      <span className="flex flex-col gap-0.5">
+        <span className="text-[16px] font-semibold leading-tight">{label}</span>
+        <span
+          className={cn(
+            "text-[13px] leading-snug transition-colors duration-200",
+            selected ? "text-white/60" : "text-muted",
+          )}
+        >
+          {hint}
+        </span>
+      </span>
     </motion.button>
   );
 }

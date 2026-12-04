@@ -7,11 +7,11 @@ import { toast } from "sonner"
 
 export function useInitialAnalysis()
 {
-    const [streamMessage, setStreamMessage] = useState("")
+    const [streamLog, setStreamLog] = useState<string[]>([])
 
     const mutation = useMutation({
         mutationFn: async (input: UserSkinInformationInput) => {
-            setStreamMessage("");
+            setStreamLog([]);
             let routine: RoutineEvent | null = null
             for await (const event of streamAnalysis(input))
             {
@@ -19,14 +19,16 @@ export function useInitialAnalysis()
                     routine = event
                     continue
                 }
-                setStreamMessage(event.message)
+                setStreamLog((prev) => prev[prev.length - 1] === event.message ? prev : [...prev, event.message])
                 if(event.type === "completed") return { products: event.data, routine }
             }
             throw new Error("Analysis ended without completion");
         },
-        onSuccess:() => toast.success("Successfully analyzed your skin"),
-        onError: () => toast.error("We couldn't analize your skin.")
+        onSuccess:() => toast.success("Your routine is ready"),
+        onError: () => toast.error("We couldn't build your routine")
     })
 
-    return {...mutation, streamMessage}
+    const streamMessage = streamLog[streamLog.length - 1] ?? ""
+
+    return {...mutation, streamMessage, streamLog}
 }

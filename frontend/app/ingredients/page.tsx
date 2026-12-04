@@ -4,8 +4,8 @@ import { MockIngredient, mockIngredients } from "./mock-ingredients";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { IngredientCard } from "./IngredientCard";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { SiteHeader } from "../components/shell/SiteHeader";
+import { TabBar } from "../components/shell/TabBar";
 
 export default function Ingredients() {
   const [selected, setSelected] = useState<MockIngredient | null>(null);
@@ -21,27 +21,14 @@ export default function Ingredients() {
     if (ingredient) setSelected(ingredient);
   }
   return (
-    <div className="relative w-full min-h-screen flex flex-col gap-2 px-12 pt-12 pb-32 items-center">
-      <Link
-        href="/"
-        className="
-          absolute top-8 left-8 z-20
-          flex items-center gap-3
-          rounded-full
-          border border-white/40
-          bg-white/70 px-5 py-3
-          text-sm font-medium tracking-wider
-          text-charcoal backdrop-blur-md
-          transition-all duration-300
-          hover:bg-white hover:-translate-x-1
-        "
-      >
-        <ArrowLeft size={18} strokeWidth={1.5} />
-        Back to home
-      </Link>
-      <h1 className="text-5xl font-semibold">Ingredient library</h1>
-      <p className="text-md text-neutral-600">
-        Tap any ingredient to learn what it does
+    <div className="min-h-dvh">
+      <SiteHeader />
+      <div className="mx-auto flex w-full max-w-6xl flex-col px-5 pb-36 pt-4 sm:px-8 md:pb-24 lg:px-12 lg:pt-10">
+      <h1 className="text-[30px] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[36px]">
+        Ingredients
+      </h1>
+      <p className="mt-2 text-[15px] text-muted">
+        Tap an ingredient to see what it does and what it pairs with.
       </p>
       <div className="mt-12 w-full flex gap-12 justify-center items-start">
         <motion.div
@@ -67,8 +54,8 @@ export default function Ingredients() {
                   }}
                   style={{ transformOrigin: "top center" }}
                   className={cn(
-                    "bg-white shadow-md transition-colors duration-200 rounded-full px-4 py-1.5 cursor-pointer",
-                    isSelected && "bg-primary text-white",
+                    "h-10 rounded-full bg-surface px-4 text-[15px] font-medium text-ink transition-[background-color,color,box-shadow] duration-200 hover:shadow-lift",
+                    isSelected && "bg-ink text-white",
                   )}
                 >
                   {ing.name}
@@ -85,7 +72,7 @@ export default function Ingredients() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 25 }}
               transition={{ duration: 0.4, ease: "easeOut" }}
-              className="sticky top-8 bg-white w-lg shrink-0 rounded-3xl shadow-sm"
+              className="sticky top-8 w-lg max-w-full shrink-0 rounded-[28px] bg-surface"
             >
               <IngredientCard
                 ingredient={selected}
@@ -96,6 +83,8 @@ export default function Ingredients() {
           )}
         </AnimatePresence>
       </div>
+      </div>
+      <TabBar />
     </div>
   );
 }

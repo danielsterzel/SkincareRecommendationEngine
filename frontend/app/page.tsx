@@ -1,76 +1,66 @@
 "use client";
+
 import { motion, type Variants } from "motion/react";
-
-import { Navbar } from "./navbar";
-
-import { HeroButtons } from "./components/landing/OverviewHook";
+import { SiteHeader } from "./components/shell/SiteHeader";
 import { HeroImage } from "./components/landing/HeroImage";
-import { Sparkle } from "lucide-react";
-import { Philosophy } from "./Philosophy";
+import { ButtonLink } from "./ui/Button";
+
 const heroContainer: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.18, delayChildren: 0.1 } },
+  show: { transition: { staggerChildren: 0.12, delayChildren: 0.05 } },
 };
 
 const heroItem: Variants = {
-  hidden: { opacity: 0, filter: "blur(10px)" },
+  hidden: { opacity: 0, y: 12 },
   show: {
     opacity: 1,
-    filter: "blur(0px)",
-    transition: { duration: 0.7, ease: "easeOut" },
+    y: 0,
+    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
   },
 };
 
 export default function Page() {
   return (
-    <>
-      <div className="min-h-svh flex flex-col items-center px-4">
-        <div className="w-full p-6">
-          <Navbar />
-        </div>
+    <div className="min-h-dvh">
+      <SiteHeader />
 
+      <main>
         <motion.section
-          id="landing"
-          className="flex flex-col items-center justify-center w-full gap-10 py-8 md:grid-cols-[1fr_1.2fr] md:gap-16"
+          variants={heroContainer}
+          initial="hidden"
+          animate="show"
+          className="mx-auto grid max-w-6xl items-end gap-8 px-5 pt-12 sm:px-8 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16 lg:px-12 lg:pt-24"
         >
-          <motion.div
-            variants={heroContainer}
-            initial="hidden"
-            animate="show"
-            className="w-full flex flex-col my-18 gap-12 items-center justify-center p-4 rounded-full "
+          <motion.h1
+            variants={heroItem}
+            className="max-w-[13ch] text-[42px] font-semibold leading-[1.02] tracking-[-0.035em] text-balance sm:text-[54px] lg:text-[60px]"
           >
-            <motion.span
-              variants={heroItem}
-              className="cursor-default font-medium bg-white px-4 py-2 border-[0.5px] border-neutral-300 text-neutral-600 text-sm shadow-md rounded-full">
-              Welcome to Aurelia
-            </motion.span>
-            <motion.h1
-              variants={heroItem}
-              className="text-6xl tracking-tight font-semibold"
-            >
-              Skincare that reads your skin.
-            </motion.h1>
+            Skincare that reads your skin.
+          </motion.h1>
 
-            <motion.div
-              variants={heroItem}
-              className="w-full max-w-xl flex gap-12 items-center"
-            >
-              <Sparkle className="w-4 h-4 text-netural-600" />
-              <p className="text-neutral-600  text-lg max-w-md text-center">
-                A quick and easy way to build your routine, find new products,
-                or help you achieve your skin goals.
-              </p>
-              <Sparkle className="w-4 h-4 text-netural-600" />
-            </motion.div>
-
-            <motion.div variants={heroItem}>
-              <HeroButtons className="mt-2 justify-center" />
-            </motion.div>
+          <motion.div variants={heroItem} className="lg:pb-2">
+            <p className="text-[17px] leading-relaxed text-muted">
+              A short skin quiz, a routine built around your answers, and a
+              Skin Space that keeps up as your skin changes.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-2">
+              <ButtonLink href="/initial-analysis" size="lg">
+                Build my routine
+              </ButtonLink>
+              <ButtonLink href="#how-it-works" variant="secondary" size="lg">
+                How it works
+              </ButtonLink>
+            </div>
           </motion.div>
-
-          <HeroImage />
         </motion.section>
-      </div>
-    </>
+
+        <section
+          id="how-it-works"
+          className="mx-auto mt-14 max-w-6xl scroll-mt-6 px-3 pb-24 sm:px-5 lg:mt-20 lg:px-8"
+        >
+          <HeroImage />
+        </section>
+      </main>
+    </div>
   );
 }

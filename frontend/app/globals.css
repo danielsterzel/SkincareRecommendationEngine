@@ -1,27 +1,60 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --offwhite: #F6F2EC;
-  --text-primary: #171717;
-  --text-secondary: #5F5A55;
-  --text-tertiary: #9A958E;
-  --charcoal: #211E1C;
-  --muted-blue: #95BDD0;
-  --blue: #7497A8;
-  --blue-hover: #5F8193;
-  --ice: #E5EEF2;
-  --peach: #F3DDD0;
-  --champagne: #EBD4BD;
-  --deep-champagne: #B98755;
-  --honey: #C9A16A;
-  --blush: #CBB8B0;
-  --cold-surface: #F0F4F5;
-  --olive: #7E8B74;
+  --canvas: #f5f4f1;
+  --surface: #ffffff;
+  --sunken: #ecebe7;
+  --ink: #171615;
+  --muted: #6a6661;
+  --faint: #a29e98;
+  --line: rgb(23 22 21 / 0.08);
+
+  --accent: #2f5b4c;
+  --accent-soft: #e4ece8;
+  --sun: #c58a2e;
+
+  --night-canvas: #181716;
+  --night-surface: #232120;
+  --night-sunken: #2d2a28;
+
+  --elev-lift: 0 1px 2px rgb(23 22 21 / 0.04), 0 8px 24px rgb(23 22 21 / 0.06);
+  --elev-float: 0 1px 2px rgb(23 22 21 / 0.06), 0 16px 40px rgb(23 22 21 / 0.12);
+
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --offwhite: var(--canvas);
+  --text-primary: var(--ink);
+  --text-secondary: var(--muted);
+  --text-tertiary: var(--faint);
+  --charcoal: #1c1b1a;
+  --muted-blue: #95bdd0;
+  --blue: #7497a8;
+  --blue-hover: #5f8193;
+  --ice: #e5eef2;
+  --peach: #f3ddd0;
+  --champagne: #ebd4bd;
+  --deep-champagne: #b98755;
+  --honey: #c9a16a;
+  --blush: #cbb8b0;
+  --cold-surface: #f0f4f5;
+  --olive: #7e8b74;
 }
 
 @theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-sun: var(--sun);
+  --color-night: var(--night-canvas);
+  --color-night-surface: var(--night-surface);
+  --color-night-sunken: var(--night-sunken);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-offwhite: var(--offwhite);
@@ -34,22 +67,52 @@
   --color-honey: var(--honey);
   --color-peach: var(--peach);
   --color-olive: var(--olive);
-  --color-ivory: #F8F7F4;   /* tło strony */
-  --color-ink:   #1E1A19;   /* tekst */
-  --color-stone: #6E6863;   /* tekst drugorzędny */
-  --color-sage:  #A7B3B1;   /* tło zdjęcia */
-  --color-blush: #E2BEAC;   /* policzki */
-  --color-gold:  #B08D57;   /* kolczyki, jedyny akcent */
+  --color-ivory: var(--canvas);
+  --color-stone: var(--muted);
+  --color-sage: #a7b3b1;
+  --color-blush: #e2beac;
+  --color-gold: #b08d57;
 
-  --radius-card: 22px;
+  --radius-card: 24px;
 
-  --ease-soft: cubic-bezier(.22,1, .36, 1);
+  --shadow-lift: var(--elev-lift);
+  --shadow-float: var(--elev-float);
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
 
-body {
-  background: var(--offwhite);
-  color: var(--charcoal);
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+  }
+
+  ::selection {
+    background: rgb(23 22 21 / 0.12);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href] {
+    cursor: pointer;
+  }
 }
 
 .animated-dots::after {
@@ -58,8 +121,42 @@ body {
 }
 
 @keyframes dots {
-  0% {content: ".";}
-  33% {content: "..";}
-  66% {content: "...";}
-  100% {content: ".";}
+  0% {
+    content: ".";
+  }
+  33% {
+    content: "..";
+  }
+  66% {
+    content: "...";
+  }
+  100% {
+    content: ".";
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgb(23 22 21 / 0.05) 0%,
+    rgb(23 22 21 / 0.09) 50%,
+    rgb(23 22 21 / 0.05) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
 }

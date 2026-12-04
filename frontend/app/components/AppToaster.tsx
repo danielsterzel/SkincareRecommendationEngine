@@ -1,38 +1,26 @@
-"use client"
+"use client";
 
-import { CircleAlertIcon, CircleCheck, Info } from "lucide-react"
-import { Toaster } from "sonner"
+import { CircleAlert, CircleCheck, Info } from "lucide-react";
+import { Toaster } from "sonner";
 
-export function AppToaster()
-{
-    return (
-        <Toaster
-        position="bottom-right"
-        closeButton
-        icons={{
-            success: (
-                <CircleCheck 
-                className="size-5 text-lime-700"
-                strokeWidth={1.5}/>
-            ),
-            error: (
-                <CircleAlertIcon 
-                className="size-5 text-red-800"
-                strokeWidth={1.5}/>
-            ),
-            info: (
-                <Info className="size-5 text-secondary"/>
-            )
-        }}
-        toastOptions={{
-            duration: 4000,
-            classNames: {
-                toast: "rounded-2xl! bg-offwhite! border! p-5! shadow-lg!",
-                title: "text-sm! font-medium! tracking-wider!",
-                description: "text-xs! text-secondary!",
-                closeButton: "text-tertiary! border-tertiary!",
-            }
-        }}  
-        />
-    )
+export function AppToaster() {
+  return (
+    <Toaster
+      position="top-center"
+      icons={{
+        success: <CircleCheck className="size-[18px] text-ink" strokeWidth={2} />,
+        error: <CircleAlert className="size-[18px] text-ink" strokeWidth={2} />,
+        info: <Info className="size-[18px] text-muted" strokeWidth={2} />,
+      }}
+      toastOptions={{
+        duration: 4000,
+        classNames: {
+          toast:
+            "rounded-[18px]! border-0! bg-surface! px-4! py-3.5! text-ink! shadow-float! gap-3!",
+          title: "text-[14px]! font-medium!",
+          description: "text-[13px]! text-muted!",
+        },
+      }}
+    />
+  );
 }

@@ -191,19 +191,18 @@ function SkinTypeCard({ type, active }: { type: SkinOption; active: boolean }) {
       }
       transition={{ duration: 0.2, ease: "easeOut", delay: active ? 0.1 : 0 }}
       className={cn(
-        "col-start-1 row-start-1 flex flex-col gap-3 rounded-2xl border border-neutral-200 bg-white/70 px-4 py-3.5",
+        "col-start-1 row-start-1 flex flex-col gap-3 rounded-2xl bg-white/70 px-4 py-3.5",
         !active && "pointer-events-none",
       )}
     >
       <div className="flex flex-col gap-1">
-        <span className="text-[10px] uppercase tracking-[0.18rem] text-primary font-medium">
-          {isNotSure ? "Quick test" : `${type.label} skin`}
+        <span className="text-primary font-semibold text-lg">
+          {isNotSure ? "Quick test" : `${type.label} Skin`}
         </span>
         <p className="text-xs text-neutral-600 leading-relaxed">
           {type.description}
         </p>
       </div>
-
       <ul className="flex flex-wrap gap-2">
         {type.traits.map((trait, i) => (
           <motion.li
@@ -211,7 +210,7 @@ function SkinTypeCard({ type, active }: { type: SkinOption; active: boolean }) {
             initial={false}
             animate={active ? { opacity: 1, y: 0 } : { opacity: 0, y: 4 }}
             transition={{ delay: active ? 0.05 * i + 0.15 : 0, duration: 0.2 }}
-            className="flex items-center gap-1.5 rounded-full bg-stone-100 px-2.5 py-0.5 text-[11px] text-neutral-700"
+            className="flex items-center gap-1.5 rounded-full bg-stone-100 px-2.5 py-1.5 text-[11px] text-neutral-700"
           >
             {isNotSure ? (
               <span className="text-primary font-semibold">{i + 1}.</span>

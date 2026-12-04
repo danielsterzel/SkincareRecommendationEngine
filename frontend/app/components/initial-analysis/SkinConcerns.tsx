@@ -3,7 +3,6 @@ import { type SkinProblem } from "@/lib/initial-analysis/analysis-types";
 import { AnimatedCheck } from "./AnimatedCheck";
 import { motion } from "motion/react";
 import { useState } from "react";
-import { ScanSearch } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useSkinProfile } from "./SkinProfileContext";
 export function SkinConcerns({
@@ -137,7 +136,7 @@ function SkinProblemBadge({
       aria-pressed={selected}
       className={`py-3 w-full min-w-0 shadow-sm 
         
-      ${type === "secondary" ? "border-[0.5px] border-dashed border-neutral-400" : "border-[0.5px] border-neutral-400"}   
+      ${type === "secondary" ? "border-[0.5px] border-neutral-400" : "border-[0.5px] border-neutral-400"}   
       transition-colors duration-300 cursor-pointer rounded-2xl
       flex flex-col items-center justify-center bg-white
       text-primary hover:bg-stone-200
@@ -233,17 +232,6 @@ function ConcernExplainer({
 }) {
   return (
     <div className="mt-2 grid" aria-live="polite">
-      <motion.div
-        aria-hidden={shownConcern !== null}
-        initial={false}
-        animate={{ opacity: shownConcern ? 0 : 1 }}
-        transition={{ duration: 0.2 }}
-        className="col-start-1 row-start-1 flex flex-col gap-3 items-center justify-center px-6 text-center text-xs text-secondary"
-      >
-        <ScanSearch className="w-7 h-7" strokeWidth={1.4} />
-        <span>Hover over a concern to see how to spot it</span>
-      </motion.div>
-
       {CONCERNS.map((concern) => {
         const info = CONCERN_INFO[concern];
         const active = shownConcern === concern;
@@ -263,17 +251,17 @@ function ConcernExplainer({
               delay: active ? 0.05 : 0,
             }}
             className={cn(
-              "col-start-1 row-start-1 flex flex-col gap-3 rounded-2xl border border-neutral-200 bg-white/70 px-4 py-3.5",
+              "col-start-1 row-start-1 flex flex-col gap-3 px-4 py-3.5",
               !active && "pointer-events-none",
             )}
           >
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-[0.18rem] text-primary font-medium">
+              <span className="text-[10px] text-primary font-medium">
                 {concern === "other"
                   ? info.label
                   : `How to spot ${info.label.toLowerCase()}`}
               </span>
-              <p className="text-xs text-neutral-600 leading-relaxed">
+              <p className="text-xs text-neutral-600">
                 {info.description}
               </p>
             </div>
@@ -287,9 +275,8 @@ function ConcernExplainer({
                     delay: active ? 0.04 * i + 0.1 : 0,
                     duration: 0.2,
                   }}
-                  className="flex items-center gap-1.5 rounded-full bg-stone-100 px-2.5 py-0.5 text-[11px] text-neutral-700"
+                  className="text-[11px] text-neutral-700"
                 >
-                  <span className="w-1 h-1 rounded-full bg-stone-1000" />
                   {sign}
                 </motion.li>
               ))}

@@ -11,9 +11,7 @@ export function AnalysisHeading({
     <div className="flex flex-col items-start gap-3 py-2 rounded-full">
       <div className="flex items-center gap-4 y-2">
         <div className="w-full flex flex-col items-left">
-          <p className="flex items-center gap-2 text-secondary uppercase tracking-[0.18rem] text-[10px]">
-            Initial Analysis
-            <span className="w-1 h-1 rounded-full bg-neutral-300" />
+          <div className="flex text-xs items-center gap-3 text-stone">
             <span className="inline-flex">
               Step&nbsp;
               <AnimatePresence mode="wait" initial={false}>
@@ -30,7 +28,7 @@ export function AnalysisHeading({
               </AnimatePresence>
               &nbsp;of {totalSteps}
             </span>
-          </p>
+          </div>
           <h1 className="text-4xl text-black -tracking-[0.06em] font-semibold">
             Let's look at your skin
           </h1>

@@ -118,7 +118,6 @@ export default function InitialAnalysis() {
                 isRoutineStep && analysis.isSuccess ? "max-w-7xl" : "max-w-6xl",
               )}
             >
-              <Header />
               <div className="grid grid-cols-2">
                 <div
                   className={cn(
@@ -129,10 +128,10 @@ export default function InitialAnalysis() {
                     isRoutineStep && "col-span-2 max-w-5xl mx-auto",
                   )}
                 >
-                  <AnalysisHeading
+                  {/* <AnalysisHeading
                     step={getStepIndex(currentStep) + 1}
                     totalSteps={ANALYSIS_STEPS.length}
-                  />
+                  /> */}
                   <AnimatePresence
                     mode="wait"
                     custom={direction}
@@ -160,7 +159,9 @@ export default function InitialAnalysis() {
                           setChoosenSkinType={setChoosenSkinType}
                         />
                       )}
-                      {currentStep === 'skin-sensitivity' && (<SkinSensitivity />)}
+                      {currentStep === "skin-sensitivity" && (
+                        <SkinSensitivity />
+                      )}
                       {currentStep === "additional-details" && (
                         <AdditionalDetails onSubmitSummary={goNext} />
                       )}
@@ -244,7 +245,6 @@ export default function InitialAnalysis() {
           </motion.div>
         )}
       </AnimatePresence>
-      <SoftGlowBg />
     </ProtectedRoute>
   );
 }
@@ -267,64 +267,17 @@ function BeginOverlay({ closeOverlay }: { closeOverlay: () => void }) {
         duration: 0.35,
         ease: "easeInOut",
       }}
-      className="absolute inset-0 w-full min-h-screen backdrop-blur-lg"
+      className="absolute inset-0 flex flex-col gap-4 items-center justify-center w-full min-h-screen backdrop-blur-lg"
     >
-      <div className="grid grid-cols-2">
-        <div className="w-full min-h-screen flex items-center justify-center gap-3">
-          <h3 className="text-2xl tracking-tight">
-            Before we begin we need to learn a few things first
-            <span className="w-4 inline-block  text-primary animated-dots" />
-          </h3>
-        </div>
-      </div>
-      <div></div>
+      <h1 className="text-4xl font-semibold">Before we begin</h1>
+      <motion.p
+        initial={{ y: 12, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.3, delay: 1, ease: "easeInOut" }}
+        className="text-xl text-stone"
+      >
+        We need to get to know you a bit better
+      </motion.p>
     </motion.div>
-  );
-}
-
-function SoftGlowBg() {
-  return (
-    <div
-      className="absolute inset-0 -z-10 pointer-events-none"
-      style={{
-        backgroundImage: `
-      radial-gradient(
-        ellipse at 15% 10%,
-        rgba(243, 221, 208, 0.35),
-        transparent 55%
-      ),
-      radial-gradient(
-        ellipse at 85% 80%,
-        rgba(200, 180, 140, 0.10),
-        transparent 55%
-      ),
-      radial-gradient(
-        rgba(0, 0, 0, 0.04) 0.6px,
-        transparent 0.6px
-      )
-    `,
-        backgroundSize: "auto, auto, 20px 20px",
-      }}
-    />
-  );
-}
-
-function Header() {
-  return (
-    <div className="w-full">
-      <div className="px-10 py-2 w-full flex justify-between">
-        <Aurelia className="text-lg tracking-widest" />
-        <div className="flex items-center">
-          <Link
-            href="/"
-            className="flex items-center gap-1.5 text-sm text-secondary hover:text-primary duration-300"
-          >
-            <ArrowLeft size={14} />
-            Return to home
-          </Link>
-        </div>
-      </div>
-      <div className="bg-neutral-500 h-[0.5px] w-full" />
-    </div>
   );
 }

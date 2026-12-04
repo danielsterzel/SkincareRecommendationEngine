@@ -862,7 +862,6 @@
     "may_cause": [],
         "interacts_with": [
       {"ingredient":  "tetrapeptide",
-        "category": "peptide",
       "interaction_type": "positive",
       "interaction_effect":  ["reduced_signs_of_aging"],
       "evidence":  "More recently, the conjugation of vitamin C with GEKG was shown to increase the expression of basement membrane proteins, resulting in a synergistic antiageing effect.",

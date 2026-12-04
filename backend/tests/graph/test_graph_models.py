@@ -50,17 +50,16 @@ def test_attributes_are_frozen():
         interaction.category = "peptide"
 
 
-def test_interaction_with_category_and_ingredient_pass():
-    interaction = Interaction(
-        category="acid",
-        ingredient="salicylic_acid",
-        interaction_type="positive",
-        interaction_effect=[],
-        evidence="mock-evidence",
-        evidence_source="www.mock-url.com",
-    )
-    assert interaction.ingredient == "salicylic_acid"
-    assert interaction.category == "acid"
+def test_interaction_with_category_and_ingredient_fails():
+    with pytest.raises(ValidationError):
+        Interaction(
+            category="acid",
+            ingredient="salicylic_acid",
+            interaction_type="positive",
+            interaction_effect=[],
+            evidence="mock-evidence",
+            evidence_source="www.mock-url.com",
+        )
 
 
 # def test_partially_verified_status_has_note():

@@ -1,3 +1,8 @@
+// TODO: historia updateów Aurelii w formie:
+//   AURELIA - CLEANSER UPDATE
+//   AURELIA - WATER SPLASH - THE MOISTURIZER UPDATE
+//   AURELIA - SHIELD & GLOW - SPF UPDATE
+
 export function Aurelia({className}: {className?: string}) {
   return (
     <div

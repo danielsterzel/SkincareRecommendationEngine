@@ -18,8 +18,6 @@ import { AnalysisHeading } from "../components/initial-analysis/AnalysisHeading"
 import { SkinConcerns } from "../components/initial-analysis/SkinConcerns";
 import { SkinType } from "../components/initial-analysis/SkinType";
 import { Aurelia } from "../Aurelia";
-import { Card } from "../base-components/Card";
-import { SkinProfileCard } from "../components/initial-analysis/SkinProfileCard";
 import type { SkinProfile } from "@/lib/initial-analysis/analysis-types";
 import { useSkinProfile } from "../components/initial-analysis/SkinProfileContext";
 import { AdditionalDetails } from "../components/initial-analysis/AdditionalDetails";
@@ -112,136 +110,126 @@ export default function InitialAnalysis() {
             key="analysis"
             className="relative min-h-screen flex flex-col items-center justify-center"
           >
-            <Card
+            <div
               className={cn(
-                "w-full bg-white rounded-[32px] overflow-hidden transition-[max-width] duration-500 ease-in-out",
-                isRoutineStep && analysis.isSuccess ? "max-w-7xl" : "max-w-6xl",
+                "w-full transition-[max-width] duration-500 ease-in-out",
+                !isRoutineStep
+                  ? "max-w-5xl"
+                  : analysis.isSuccess
+                    ? "max-w-7xl"
+                    : "max-w-6xl",
               )}
             >
-              <div className="grid grid-cols-2">
-                <div
-                  className={cn(
-                    "min-w-0 w-full px-10 pt-8 pb-6 flex flex-col transition-[height] duration-500 ease-in-out",
-                    isRoutineStep && analysis.isSuccess
-                      ? "h-[760px]"
-                      : "h-[560px]",
-                    isRoutineStep && "col-span-2 max-w-5xl mx-auto",
-                  )}
-                >
-                  {/* <AnalysisHeading
+              <div
+                className={cn(
+                  "min-w-0 w-full px-10 pt-8 pb-6 flex flex-col transition-[height] duration-500 ease-in-out",
+                  isRoutineStep && analysis.isSuccess
+                    ? "h-[760px]"
+                    : "h-[560px]",
+                  isRoutineStep && "col-span-2 max-w-5xl mx-auto",
+                )}
+              >
+                {/* <AnalysisHeading
                     step={getStepIndex(currentStep) + 1}
                     totalSteps={ANALYSIS_STEPS.length}
                   /> */}
-                  <AnimatePresence
-                    mode="wait"
+                <AnimatePresence mode="wait" custom={direction} initial={false}>
+                  <motion.div
+                    key={currentStep}
                     custom={direction}
-                    initial={false}
+                    variants={stepVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ duration: 0.3, ease: "easeInOut" }}
+                    className="w-full flex-1 min-h-0 flex flex-col justify-center gap-6 py-4"
                   >
-                    <motion.div
-                      key={currentStep}
-                      custom={direction}
-                      variants={stepVariants}
-                      initial="enter"
-                      animate="center"
-                      exit="exit"
-                      transition={{ duration: 0.3, ease: "easeInOut" }}
-                      className="w-full flex-1 min-h-0 flex flex-col justify-center gap-6 py-4"
-                    >
-                      {currentStep === "skin-concerns" && (
-                        <SkinConcerns
-                          concerns={concerns}
-                          updateConcerns={updateConcerns}
-                        />
-                      )}
-                      {currentStep === "skin-type" && (
-                        <SkinType
-                          choosenSkinType={choosenSkinType}
-                          setChoosenSkinType={setChoosenSkinType}
-                        />
-                      )}
-                      {currentStep === "skin-sensitivity" && (
-                        <SkinSensitivity />
-                      )}
-                      {currentStep === "additional-details" && (
-                        <AdditionalDetails onSubmitSummary={goNext} />
-                      )}
-                      {currentStep === "summary" && (
-                        <QuickSummaryStep
-                          summary={summary}
-                          confirmed={summaryConfirmed}
-                          onConfirm={() => setSummaryConfirmed(true)}
-                          onEdit={() => goToStep("additional-details", -1)}
-                        />
-                      )}
-                      {currentStep === "routine" && (
-                        <Routine analysis={analysis} />
-                      )}
-                    </motion.div>
-                  </AnimatePresence>
-                  <div className="w-full shrink-0 mt-auto pt-6 flex items-center justify-between">
-                    <button
-                      type="button"
-                      disabled={!previousStep}
-                      aria-hidden={!previousStep}
-                      onClick={() => previousStep && goToStep(previousStep, -1)}
-                      className={cn(
-                        "cursor-pointer flex h-11 px-4 -ml-4 rounded-full text-secondary items-center text-sm gap-2 font-medium transition-colors hover:text-primary hover:bg-black/5",
-                        !previousStep && "invisible",
-                      )}
-                    >
-                      <ArrowLeft size={16} />
-                      Back
-                    </button>
+                    {currentStep === "skin-concerns" && (
+                      <SkinConcerns
+                        concerns={concerns}
+                        updateConcerns={updateConcerns}
+                      />
+                    )}
+                    {currentStep === "skin-type" && (
+                      <SkinType
+                        choosenSkinType={choosenSkinType}
+                        setChoosenSkinType={setChoosenSkinType}
+                      />
+                    )}
+                    {currentStep === "skin-sensitivity" && <SkinSensitivity />}
+                    {currentStep === "additional-details" && (
+                      <AdditionalDetails onSubmitSummary={goNext} />
+                    )}
+                    {currentStep === "summary" && (
+                      <QuickSummaryStep
+                        summary={summary}
+                        confirmed={summaryConfirmed}
+                        onConfirm={() => setSummaryConfirmed(true)}
+                        onEdit={() => goToStep("additional-details", -1)}
+                      />
+                    )}
+                    {currentStep === "routine" && (
+                      <Routine analysis={analysis} />
+                    )}
+                  </motion.div>
+                </AnimatePresence>
+                <div className="w-full shrink-0 mt-auto pt-6 flex items-center justify-between">
+                  <button
+                    type="button"
+                    disabled={!previousStep}
+                    aria-hidden={!previousStep}
+                    onClick={() => previousStep && goToStep(previousStep, -1)}
+                    className={cn(
+                      "cursor-pointer flex h-12 px-4 -ml-4 rounded-full text-secondary items-center text-base gap-2 font-medium transition-colors hover:text-primary hover:bg-black/5",
+                      !previousStep && "invisible",
+                    )}
+                  >
+                    <ArrowLeft size={18} />
+                    Back
+                  </button>
 
-                    <div className="flex items-center gap-4">
-                      <AnimatePresence>
-                        {continueBlocked && (
-                          <motion.span
-                            initial={{ opacity: 0, x: 6 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: 6 }}
-                            transition={{ duration: 0.2, ease: "easeOut" }}
-                            className="text-xs text-secondary"
-                          >
-                            Select at least one concern
-                          </motion.span>
-                        )}
-                      </AnimatePresence>
-                      {isSummaryStep ? (
-                        <ArrowButton
-                          aria-label="Build my Routine"
-                          disabled={!canBuildRoutine}
-                          onClick={buildRoutine}
-                          className="h-11 px-6 rounded-full bg-primary text-white text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                  <div className="flex items-center gap-4">
+                    <AnimatePresence>
+                      {continueBlocked && (
+                        <motion.span
+                          initial={{ opacity: 0, x: 6 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: 6 }}
+                          transition={{ duration: 0.2, ease: "easeOut" }}
+                          className="text-sm text-secondary"
                         >
-                          Build my Routine
-                        </ArrowButton>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={!nextStep || continueBlocked}
-                          aria-hidden={!nextStep}
-                          onClick={goNext}
-                          className={cn(
-                            "cursor-pointer flex h-11 px-6 rounded-full bg-primary text-white items-center gap-2 text-sm font-semibold transition-[opacity,transform] duration-200 hover:scale-[1.02] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100",
-                            !nextStep && "invisible",
-                          )}
-                        >
-                          Continue
-                          <ArrowRight size={16} />
-                        </button>
+                          Select at least one concern
+                        </motion.span>
                       )}
-                    </div>
+                    </AnimatePresence>
+                    {isSummaryStep ? (
+                      <ArrowButton
+                        aria-label="Build my Routine"
+                        disabled={!canBuildRoutine}
+                        onClick={buildRoutine}
+                        className="h-12 px-7 rounded-full bg-primary text-white text-base font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                      >
+                        Build my Routine
+                      </ArrowButton>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={!nextStep || continueBlocked}
+                        aria-hidden={!nextStep}
+                        onClick={goNext}
+                        className={cn(
+                          "cursor-pointer flex h-12 px-7 rounded-full bg-primary text-white items-center gap-2 text-base font-semibold transition-[opacity,transform] duration-200 hover:scale-[1.02] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100",
+                          !nextStep && "invisible",
+                        )}
+                      >
+                        Continue
+                        <ArrowRight size={18} />
+                      </button>
+                    )}
                   </div>
                 </div>
-
-                {!isRoutineStep && (
-                  <div className="w-full h-[560px] p-6">
-                    <SkinProfileCard currentStep={currentStep} />
-                  </div>
-                )}
               </div>
-            </Card>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

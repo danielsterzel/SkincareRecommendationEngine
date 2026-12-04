@@ -10,3 +10,9 @@ ProductCategory = Literal[
     "mask",
     "treatment",
 ]
+
+CleanserFormulation = Literal[
+    "lotion", "gel", "micellar_water", "cream", "balm", "foaming", "oil", "emulsion"
+]
+
+MoisturizerType = Literal['humectant', 'emollient', 'occlusive', 'barrier_support']

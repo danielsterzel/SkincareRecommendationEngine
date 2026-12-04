@@ -47,7 +47,12 @@ from app.service.decision.llm_utils import (
     assign_negative_labels_to_products,
     openai_user_skin_context_inference,
 )
-from app.service.decision.dataset_queries import load_products, load_allergen_terms
+from app.service.decision.dataset_queries import load_products
+from app.service.decision.static_data import (
+    load_allergen_terms,
+    load_irritating_ingredients,
+    normalize_ingredient_name,
+)
 from app.service.decision.product_mapping import to_domain_products
 from app.service.decision.routine_builder import build_routine, top_of_category
 from app.service.decision.domain_exceptions import RoutineBuildError
@@ -57,7 +62,6 @@ from app.service.decision.schemas import (
 )
 from app.domain.skin import SensitivityLevel
 from annotated_types import Gt, Lt
-from functools import cache
 from pathlib import Path
 import json
 from app.service.decision.schema_mappings import (
@@ -90,24 +94,7 @@ NEGATIVE_EFFECT_LABELS = {
 }
 
 
-POTENTIALLY_IRRITATING_INGREDIENTS = (
-    Path(__file__).resolve().parent / "data" / "potentially-irritating-ingredients.json"
-)
 SENSITIVE_LEVELS: set[SensitivityLevel] = {"very_high", "high"}
-
-
-def normalize_ingredient_name(name: str) -> str:
-    # The dataset mixes "salicylic-acid" and "salicylic acid"
-    return name.strip().lower().replace("-", " ")
-
-
-@cache
-def load_irritating_ingredients() -> frozenset[str]:
-    raw = json.loads(POTENTIALLY_IRRITATING_INGREDIENTS.read_text(encoding="utf-8"))
-    return frozenset(
-        normalize_ingredient_name(name)
-        for name in raw["potentially_irritating_actives"]
-    )
 
 
 ScoreAnnotation = Annotated[float, Gt(0.0), Lt(1.0)]

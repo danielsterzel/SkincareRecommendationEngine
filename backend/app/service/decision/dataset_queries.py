@@ -1,4 +1,3 @@
-import json
 from functools import cache
 import pandas as pd
 from pathlib import Path
@@ -6,17 +5,12 @@ from pathlib import Path
 from collections import defaultdict
 from app.service.decision.dataset_schemas import DatasetProduct
 from uuid import UUID
-from types import MappingProxyType
 from pydantic import BaseModel, ConfigDict
 from statistics import median
-
-ALLERGENS_PATH = Path(__file__).resolve().parent / "data" / "allergen_inci_terms.json"
 
 DATASET_PATH = (
     Path(__file__).resolve().parent / "data" / "skincare-products-clean.parquet"
 )
-
-NORM = lambda s: s.strip().lower()
 
 
 class DatasetStats(BaseModel):
@@ -63,16 +57,6 @@ def dataset_stats() -> DatasetStats:
 @cache
 def products_by_id() -> dict[UUID, DatasetProduct]:
     return {p.id: p for p in load_products()}
-
-
-@cache
-def load_allergen_terms() -> (
-    MappingProxyType[str, tuple[str, ...]]
-):  # mapping-proxy-type: read only dict
-    raw = json.loads(ALLERGENS_PATH.read_text(encoding="utf-8"))
-    return MappingProxyType(
-        {NORM(k): tuple(NORM(t) for t in v) for k, v in raw.items()}
-    )
 
 
 def products_by_brand() -> dict[str, tuple[DatasetProduct, ...]]:  # tuple to make sure

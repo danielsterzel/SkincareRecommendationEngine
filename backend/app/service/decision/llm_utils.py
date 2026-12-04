@@ -1,5 +1,4 @@
 from openai import OpenAI
-from functools import cache
 
 from pydantic import BaseModel
 
@@ -13,28 +12,13 @@ from app.service.decision.schemas import (
     AllergenInciTerms,
 )
 from app.service.decision.dataset_schemas import DatasetProduct
+from app.service.decision.static_data import load_normalized_targets, load_prompt
 import json
-from pathlib import Path
 from logging import getLogger
 import time
 from anthropic import Anthropic
 
 logger = getLogger(__name__)
-
-PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
-NORMALIZED_NAMES_JSON_PATH = (
-    Path(__file__).resolve().parent / "data" / "normalized-targets.json"
-)
-
-
-@cache
-def _load_prompt(name: str) -> str:
-    return (PROMPTS_DIR / name).read_text(encoding="utf-8")
-
-
-@cache
-def _load_normalized_targets() -> list[dict]:
-    return json.loads(NORMALIZED_NAMES_JSON_PATH.read_text(encoding="utf-8"))
 
 
 class LLMCallResult[T: BaseModel](BaseModel):
@@ -158,7 +142,7 @@ def assign_negative_labels_to_products(
 ) -> ProductNegativeLabelModelOutput:
 
     products_payload = [product.model_dump(mode="json") for product in products]
-    prompt = _load_prompt("prompt_negative_product_labels.txt")
+    prompt = load_prompt("prompt_negative_product_labels.txt")
     return parse_llm(
         client,
         model=settings.open_ai_model,
@@ -182,7 +166,7 @@ def openai_user_skin_context_inference(
         client=client,
         model=settings.open_ai_model,
         input_=user_input,
-        instructions=_load_prompt("prompt_user_skin_context.txt"),
+        instructions=load_prompt("prompt_user_skin_context.txt"),
         text_format=UserSkinContext,
     )
 
@@ -195,7 +179,7 @@ def infer_skin_concerns(client: OpenAI, user_input: str) -> list[str]:
         input_=json.dumps(
             {
                 "user_prompt": user_input,
-                "normalized-targets.json": _load_normalized_targets(),
+                "normalized-targets.json": load_normalized_targets(),
             }
         ),
         instructions=(
@@ -215,7 +199,7 @@ def expand_allergens_to_inci_terms(client: OpenAI, allergen: str) -> list[str]:
         client=client,
         input_=allergen,
         model=settings.open_ai_model,
-        instructions=_load_prompt("prompt_allergen_inci_terms.txt"),
+        instructions=load_prompt("prompt_allergen_inci_terms.txt"),
         text_format=AllergenInciTerms,
     )
     return [t.strip().lower() for t in result.inci_terms]

@@ -1,6 +1,6 @@
 "use client";
 import { type SkinProblem } from "@/lib/initial-analysis/analysis-types";
-import { AnimatedCheck } from "./AnimatedCheck";
+import { NoFillAnimatedCheck } from "./AnimatedCheck";
 import { motion } from "motion/react";
 import { useSkinProfile } from "./SkinProfileContext";
 export function SkinConcerns({
@@ -15,10 +15,7 @@ export function SkinConcerns({
   return (
     <div className="w-full flex flex-col gap-5">
       <div className="flex justify-between items-center">
-        <h2 className="tracking-tight text-2xl font-semibold cursor-default">
-          What are you noticing?
-        </h2>
-        <p className="text-secondary text-sm cursor-default">
+        <p className="text-base cursor-default font-medium">
           Select all that apply
         </p>
       </div>
@@ -108,35 +105,31 @@ function SkinProblemBadge({
       type="button"
       onClick={includeProblem}
       aria-pressed={selected}
-      className={`py-6 w-full min-w-0
+      className={`relative py-6 w-full min-w-0
       transition-colors duration-300 cursor-pointer rounded-3xl
-      flex flex-col items-center justify-center bg-white
+      flex flex-col items-center justify-center bg-stone-100
       text-primary hover:bg-stone-200
     `}
     >
-      <div className="w-full px-5 flex items-center justify-between">
-        <div className="flex flex-col items-start gap-1">
-          <h3 className="text-base font-medium">{problem}</h3>
-          <div className="flex items-center gap-1.5 text-secondary text-xs">
-            {skinTargets.map((skinTargetPart, idx) => {
-              if (idx === skinTargets.length - 1) {
-                return <p key={idx}>{skinTargetPart}</p>;
-              }
-              return (
-                <div key={idx} className="flex items-center gap-1.5">
-                  <p>{skinTargetPart}</p>
-                  <div className="w-[3px] h-[3px] rounded-full bg-neutral-500" />
-                </div>
-              );
-            })}
-          </div>
+      <div className="w-full px-5 flex flex-col items-center gap-1">
+        <h3 className="text-base font-medium">{problem}</h3>
+        <div className="flex items-center gap-1.5 text-secondary text-xs">
+          {skinTargets.map((skinTargetPart, idx) => {
+            if (idx === skinTargets.length - 1) {
+              return <p key={idx}>{skinTargetPart}</p>;
+            }
+            return (
+              <div key={idx} className="flex items-center gap-1.5">
+                <p>{skinTargetPart}</p>
+                <div className="w-[3px] h-[3px] rounded-full bg-neutral-500" />
+              </div>
+            );
+          })}
         </div>
-        <AnimatedCheck
-          className={selected ? "w-6 h-6" : "w-6 h-6 bg-neutral-300 border-neutral-300"}
-          iconClassName="w-3.5 h-3.5"
-          checked={selected}
-        />
       </div>
+      {selected && (
+        <NoFillAnimatedCheck className="absolute top-3 right-3 w-4 h-4 text-primary" />
+      )}
     </motion.button>
   );
 }

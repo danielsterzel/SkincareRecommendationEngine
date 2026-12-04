@@ -72,8 +72,8 @@ export function SkinType({
   return (
     <fieldset className="w-full m-0 border-0 p-0 flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <legend className="mb-3.5 text-xl font-semibold">
-          What's your skin type?
+        <legend className="text-base cursor-default font-medium">
+          Choose the one closest to you
         </legend>
         <AnimatePresence>
           {choosenSkinType !== null && (
@@ -159,7 +159,7 @@ function SkinTypeDescription({
         animate={{ opacity: selectedType ? 0 : 1 }}
         transition={{ duration: 0.2 }}
         className={cn(
-          "col-start-1 row-start-1 flex flex-col gap-3 items-center justify-center px-6 text-center text-xs text-secondary",
+          "col-start-1 row-start-1 flex flex-col gap-3 items-center justify-center px-6 text-center text-sm text-secondary",
           selectedType && "pointer-events-none",
         )}
       >
@@ -191,15 +191,15 @@ function SkinTypeCard({ type, active }: { type: SkinOption; active: boolean }) {
       }
       transition={{ duration: 0.2, ease: "easeOut", delay: active ? 0.1 : 0 }}
       className={cn(
-        "col-start-1 row-start-1 flex flex-col gap-3 rounded-2xl bg-white/70 px-4 py-3.5",
+        "col-start-1 row-start-1 flex flex-col gap-4 rounded-2xl bg-white/70 px-4 py-3.5",
         !active && "pointer-events-none",
       )}
     >
-      <div className="flex flex-col gap-1">
-        <span className="text-primary font-semibold text-lg">
+      <div className="flex flex-col gap-2">
+        <span className="text-primary font-semibold text-2xl tracking-tight">
           {isNotSure ? "Quick test" : `${type.label} Skin`}
         </span>
-        <p className="text-xs text-neutral-600 leading-relaxed">
+        <p className="text-sm text-neutral-600 leading-relaxed">
           {type.description}
         </p>
       </div>
@@ -210,12 +210,12 @@ function SkinTypeCard({ type, active }: { type: SkinOption; active: boolean }) {
             initial={false}
             animate={active ? { opacity: 1, y: 0 } : { opacity: 0, y: 4 }}
             transition={{ delay: active ? 0.05 * i + 0.15 : 0, duration: 0.2 }}
-            className="flex items-center gap-1.5 rounded-full bg-stone-100 px-2.5 py-1.5 text-[11px] text-neutral-700"
+            className="flex items-center gap-1.5 rounded-full bg-stone-100 px-3 py-1.5 text-xs text-neutral-700"
           >
             {isNotSure ? (
               <span className="text-primary font-semibold">{i + 1}.</span>
             ) : (
-              <span className="w-1 h-1 rounded-full bg-stone-1000" />
+              <span className="w-1 h-1 rounded-full bg-stone-500" />
             )}
             {trait}
           </motion.li>

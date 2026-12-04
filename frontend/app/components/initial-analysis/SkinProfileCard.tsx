@@ -61,7 +61,7 @@ export function SkinProfileCard({
     </Card>
   );
 }
-function ProfileCompletionProgress({
+export function ProfileCompletionProgress({
   currentStep,
 }: {
   currentStep: AnalysisStep;

@@ -67,24 +67,64 @@ def score_cleanser(
     return score
 
 
-def score_moisturizers(moisturizer: Moisturizer, skin_type: SkinType, skin_sensitivity: SensitivityLevel):
-    moisturizer_occlusive = None
-    moisturizer_hydrating = None
-    moisturizer_hybrid = None
+def score_moisturizers(
+    moisturizer: Moisturizer,
+    skin_type: SkinType,
+    skin_sensitivity: SensitivityLevel,
+    hydrating_ingredients: frozenset[str],
+    barrier_supporting_ingredients: frozenset[str],
+) -> ProductScore:
+    """Skin type match: 0.4; Skin sensitivity match: 0.2 hydration 0.2 barrier support 0.2"""
+    score = 0.0
+    ingredients = set(moisturizer.ingredients)
 
-    ...
+    if skin_type in moisturizer.suited_for:
+        score += 0.4
 
+    if (
+        skin_sensitivity not in ("high", "very_high")
+        or moisturizer.for_sensitive_skin
+    ):
+        score += 0.2
 
-def score_spf():
-    uvb = None
-    uva = None
+    if ingredients & hydrating_ingredients:
+        score += 0.2
 
+    if ingredients & barrier_supporting_ingredients:
+        score += 0.2
+
+    return score
+
+def score_spf(spf: Spf) -> ProductScore:
+    score = 0.0
+    name = spf.name.lower()
+
+    match = re.search(r"\bspf\s*(\d+)", name)
+
+    if match:
+        value = int(match.group(1))
+
+        if value >= 50:
+            score += 0.8
+        elif value >= 30:
+            score += 0.4
+
+    if any(label in name for label in (
+        "uva",
+        "pa++++",
+        "broad spectrum",
+        "broad-spectrum",
+    )):
+        score += 0.2
+
+    return score
 
 def score_serum():
     """Scoring serums with active ingredient that serves specific purpose"""
     skin_goal = None
     matches_skin_goal = None
     adverse_effects = None
+
 
 
 def score_retinol(): ...
@@ -130,32 +170,66 @@ def expand_beam[T](beam: list[RoutineState[T]], candidates, field: FieldType, sc
     return [state for score, state in expanded[:beam_width]]
 
 def beam_search(
-    products_by_category: dict[str, Product],
+    products_by_category: dict[str, list[Product]],
     skin_type: SkinType,
     skin_sensitivity: SensitivityLevel,
     allergens: frozenset[str],
     formulation_preference: CleanserFormulation,
+    hydrating_ingredients: frozenset[str],
+    barrier_supporting_ingredients: frozenset[str],
     beam_width: int = 3,
 ):
-    ...
-    current_fulfilled_goals = None
-    current_active_ingredients = set()  # no duplicates except if applicable
-    # - humectants ok kinda, same for emollients,
-    # -  Retinol, niacinamide, etc. only one of each max
+    def score_routine(state: RoutineState) -> float:
+        score = 0.0
+
+        if state.cleanser is not None:
+            score += score_cleanser(
+                cleanser=state.cleanser,
+                skin_type=skin_type,
+                skin_sensitivity=skin_sensitivity,
+                allergens=allergens,
+                formulation_preference=formulation_preference,
+            )
+
+        if state.moisturizers:
+            score += score_moisturizers(
+                moisturizer=state.moisturizers[0],
+                skin_type=skin_type,
+                hydrating_ingredients=hydrating_ingredients,
+                barrier_supporting_ingredients=barrier_supporting_ingredients,
+            )
+
+        if state.spf is not None:
+            score += score_spf(state.spf)
+
+        return score / 3
 
     beam = [RoutineState(time_of_day="morning")]
-    cleansers = products_by_category.get("cleansers", [])
 
     beam = expand_beam(
         beam=beam,
-        candidates=cleansers,
+        candidates=products_by_category.get("cleansers", []),
         field="cleanser",
-        scorer=lambda state: score_cleanser(
-            cleanser=state.cleanser,
-            skin_type=skin_type,
-            skin_sensitivity=skin_sensitivity,
-            allergens=allergens,
-            formulation_preference=formulation_preference,
-        ),
+        scorer=score_routine,
         beam_width=beam_width,
     )
+
+    beam = expand_beam(
+        beam=beam,
+        candidates=[
+            (m,) for m in products_by_category.get("moisturizers", [])
+        ],
+        field="moisturizers",
+        scorer=score_routine,
+        beam_width=beam_width,
+    )
+
+    beam = expand_beam(
+        beam=beam,
+        candidates=products_by_category.get("spf", []),
+        field="spf",
+        scorer=score_routine,
+        beam_width=beam_width,
+    )
+
+    return beam

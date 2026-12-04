@@ -1,7 +1,6 @@
 "use client";
-import { ArrowUp } from "lucide-react";
-import { useSkinProfile } from "./SkinProfileContext";
 import { useState } from "react";
+import { useSkinProfile } from "./SkinProfileContext";
 import { cn } from "@/lib/cn";
 
 export function AdditionalDetails({
@@ -9,45 +8,44 @@ export function AdditionalDetails({
 }: {
   onSubmitSummary: () => void;
 }) {
-  const [isMutliline, setIsMultiline] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
   const { skinProfile, setFeature } = useSkinProfile();
+  const value = skinProfile.other ?? "";
+  const isExpanded = isFocused || value.length > 0;
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h2 className="tracking-tight text-xl font-semibold cursor-default">
-          Anything else you&apos;d like to share?
-        </h2>
-        <span className="text-secondary text-xs">This is Optional</span>
-      </div>
-      <div className="relative h-8">
-        <div
+    <div className="flex flex-col gap-5">
+      <p className="text-base cursor-default font-medium">
+        Totally optional, share only if you&apos;d like
+      </p>
+      <div className="flex flex-col gap-3">
+        <textarea
+          rows={1}
+          value={value}
+          onChange={(e) => setFeature("other", e.target.value)}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+              e.preventDefault();
+              onSubmitSummary();
+            }
+          }}
+          placeholder="I'm allergic to fragrance and use retinol at night"
+          spellCheck={false}
           className={cn(
-            "flex items-center gap-2 w-full absolute top-0 left-0 z-10 text-xs border-[0.5px] border-neutral-300 bg-white px-4 py-2 transition-colors focus-within:border-neutral-400 duration-200",
-            isMutliline ? "rounded-3xl" : "rounded-full",
+            "block w-full resize-none bg-stone-100 px-5 text-sm leading-6 text-primary placeholder:text-neutral-400",
+            "field-sizing-content max-h-48 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+            "outline-none ring-1 ring-transparent focus:ring-neutral-300",
+            "transition-[min-height,border-radius,box-shadow] duration-300 ease-out",
+            isExpanded
+              ? "min-h-32 rounded-3xl py-4"
+              : "min-h-12 rounded-[24px] py-3",
           )}
-        >
-          <textarea
-            rows={1}
-            value={skinProfile.other ?? ""}
-            onChange={(e) => {
-              setIsMultiline(e.target.scrollHeight > 24);
-              setFeature("other", e.target.value);
-            }}
-            placeholder="e.g. I'm allergic to fragrance and I use retinol at night"
-            spellCheck={false}
-            className="block field-sizing-content overflow-y-auto max-h-18 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden w-full  resize-none focus:outline-none"
-          />
-          <div className="self-end flex items-center justify-between">
-            <button
-              aria-label="Send Message"
-              type="button"
-              onClick={onSubmitSummary}
-              className="cursor-pointer p-2 rounded-full bg-primary text-white"
-            >
-              <ArrowUp className="w-4 h-4 text-white" />
-            </button>
-          </div>
-        </div>
+        />
+        <p className="px-1 text-sm text-secondary">
+          Allergies, products you already use, or anything else we should know.
+        </p>
       </div>
     </div>
   );

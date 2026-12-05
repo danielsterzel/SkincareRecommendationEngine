@@ -1,21 +1,27 @@
-from enum import StrEnum
-
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.dialects.postgresql import UUID as PG_UUID
-from sqlalchemy import String, Text, ForeignKey, Enum, Boolean
-from app.db.base import Base
+from datetime import datetime
+from decimal import Decimal
+from typing import TYPE_CHECKING, get_args
 from uuid import UUID
 
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    Enum,
+    Float,
+    ForeignKey,
+    Numeric,
+    String,
+    Text,
+    func,
+)
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID as PG_UUID
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-class ProductTypeEnum(StrEnum):
+from app.db.base import Base
+from app.domain.product_types import ProductCategory
 
-    SPF = "spf"
-    MOISTURIZER = "moisturizer"
-    SERUM = "serum"
-    RETINOID = "retinoid"
-    EXFOLIANT = "exfoliant"
-    CLEANSER = "cleanser"
-    ELSE = "else"
+if TYPE_CHECKING:
+    from app.models.brand import Brand
 
 
 class Product(Base):
@@ -31,13 +37,59 @@ class Product(Base):
         ForeignKey("brands.id", ondelete="CASCADE"),
         nullable=False,
     )
-    notes: Mapped[str] = mapped_column(Text, nullable=True)
-    category: Mapped[ProductTypeEnum] = mapped_column(
-        Enum(ProductTypeEnum, name="product_type_enum"), nullable=False
+    category: Mapped[ProductCategory] = mapped_column(
+        Enum(
+            *get_args(ProductCategory),
+            name="product_category",
+            native_enum=False,
+            create_constraint=True,
+        ),
+        nullable=False,
+    )
+    sub_category: Mapped[str | None] = mapped_column(String(100), nullable=True)
+
+    ingredients: Mapped[list[str] | None] = mapped_column(
+        ARRAY(String), nullable=True
+    )
+    actives: Mapped[dict[str, float | None]] = mapped_column(
+        JSONB, nullable=False, default=dict, server_default="{}"
+    )
+    targets: Mapped[list[str]] = mapped_column(
+        ARRAY(String), nullable=False, default=list, server_default="{}"
+    )
+    suited_for: Mapped[list[str]] = mapped_column(
+        ARRAY(String), nullable=False, default=list, server_default="{}"
+    )
+    for_sensitive_skin: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    application_area: Mapped[list[str]] = mapped_column(
+        ARRAY(String), nullable=False, default=list, server_default="{}"
     )
 
-    brand: Mapped["Brand"] = relationship(back_populates="products")
+    size_ml: Mapped[float | None] = mapped_column(Float, nullable=True)
+    price_eur: Mapped[Decimal | None] = mapped_column(
+        Numeric(10, 2), nullable=True
+    )
+    source_url: Mapped[str] = mapped_column(Text, nullable=False)
+    last_verified: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     is_sponsored: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default="false"
     )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+    brand: Mapped["Brand"] = relationship(back_populates="products")

@@ -1,0 +1,16 @@
+export const BRAND_DISPLAY_NAMES: Record <string, string> = {
+    "avène": "Avène",
+    "basiclab": "BasicLab",
+    "caudalie": "Caudalie",
+    "cerave": "CeraVe",
+    "cetaphil": "Cetaphil",
+    "dove": "Dove",
+    "eucerin": "Eucerin",
+    "garnier": "Garnier",
+    "l’oréal paris": "L'Oréal Paris",
+    "neutrogena": "Neutrogena",
+    "nivea": "NIVEA",
+    "paula’s choice": "Paula's Choice",
+    "the ordinary": "The Ordinary",
+    "ziaja": "Ziaja",
+}

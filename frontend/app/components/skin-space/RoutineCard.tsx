@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { RoutineStep } from "@/lib/skin-profile/routine";
+import { BRAND_DISPLAY_NAMES } from "@/lib/domain/brand_name";
 import {
   categoryDisplay,
   concernLabels,
@@ -56,9 +57,9 @@ export function RoutineCard({
       </div>
 
       <div className="px-1 pt-5">
-        <p className={cn("text-[14px]", muted)}>{step.brand}</p>
-        <h2 className="mt-0.5 text-[20px] font-semibold leading-snug tracking-[-0.01em]">
-          {step.productName}
+        <p className={cn("text-[14px]", muted)}> {BRAND_DISPLAY_NAMES[step.brand]}</p>
+        <h2 className="capitalize mt-0.5 text-[20px] font-semibold leading-snug tracking-[-0.01em]">
+          {step.productName} 
         </h2>
         <p className={cn("mt-2 text-[15px] leading-relaxed", muted)}>
           {step.howToUse}

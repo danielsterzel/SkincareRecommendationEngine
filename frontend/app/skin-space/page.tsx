@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Moon, Sun, Undo2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { RoutineTime } from "@/lib/skin-profile/routine";
-import { mockRoutine } from "@/lib/skin-profile/routine-mock";
+import { useRoutineQuery } from "@/lib/hooks/useRoutineQuery";
 import { categoryDisplay } from "@/lib/skin-profile/routine-labels";
 import { ProtectedRoute } from "../components/ProtectedRoute";
 import { SiteHeader } from "../components/shell/SiteHeader";
@@ -15,6 +15,8 @@ import { RoutineCardDone } from "../components/skin-space/RoutineDoneCard";
 import { StepRail } from "../components/skin-space/StepRail";
 import { SkinProfilePanel } from "../components/skin-space/SkinProfilePanel";
 import { Segmented } from "../ui/Segmented";
+import { ButtonLink } from "../ui/Button";
+import { Spinner } from "../ui/Spinner";
 
 const greetings: Record<RoutineTime, { title: string; subtitle: string }> = {
   morning: {
@@ -54,8 +56,9 @@ export default function SkinSpace() {
   const [stepIndex, setStepIndex] = useState(0);
   const [applied, setApplied] = useState(false);
   const today = useTodayLabel();
+  const routine = useRoutineQuery();
 
-  const steps = mockRoutine[timeOfDay];
+  const steps = routine.data?.[timeOfDay] ?? [];
   const night = timeOfDay === "night";
   const currentStep = steps[stepIndex];
   const lastAppliedStep = stepIndex > 0 ? steps[stepIndex - 1] : null;
@@ -146,6 +149,22 @@ export default function SkinSpace() {
                   <StepRail steps={steps} stepIndex={stepIndex} night={night} />
                 </div>
 
+                {routine.isPending ? (
+                  <div className="flex min-h-60 items-center justify-center">
+                    <Spinner className="size-6" />
+                  </div>
+                ) : steps.length === 0 ? (
+                  <div className="flex min-h-60 flex-col items-start justify-center gap-4">
+                    <p className={cn("text-[15px]", night ? "text-white/70" : "text-muted")}>
+                      {routine.isError
+                        ? "We couldn't load your routine. Try again in a moment."
+                        : "You don't have a routine yet. Run the analysis to build one."}
+                    </p>
+                    {!routine.isError && (
+                      <ButtonLink href="/initial-analysis">Build my routine</ButtonLink>
+                    )}
+                  </div>
+                ) : (
                 <div>
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div
@@ -220,6 +239,7 @@ export default function SkinSpace() {
                     </AnimatePresence>
                   </div>
                 </div>
+                )}
               </div>
             </section>
 

@@ -66,6 +66,11 @@ SkinConcern = Literal[
     "thin_lips",
 ]
 
+MoisturizerSkinConcern = Literal[
+    "dryness",
+    "dehydration",
+    "transepidermal_water_loss",
+]
 SkinTexture = Literal["smooth", "slightly-rough", "rough", "bumpy", "pitted", "pimply"]
 
 

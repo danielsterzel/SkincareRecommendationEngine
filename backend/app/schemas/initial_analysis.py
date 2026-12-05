@@ -4,7 +4,12 @@ from uuid import UUID
 from pydantic import Field, ConfigDict
 from app.schemas.configured_schema import ConfiguredSchema
 from pydantic.alias_generators import to_camel
-from app.domain.skin import SkinTypeOption, SkinProblemOption, SensitivityLevel
+from app.domain.skin import (
+    SkinTypeOption,
+    SkinProblemOption,
+    SensitivityLevel,
+    SkinConcern,
+)
 from app.domain.routine import Routine
 from app.domain.product_types import ProductCategory
 from app.domain.product import Product
@@ -81,6 +86,7 @@ class RoutineEvent(ConfiguredSchema):
     candidates: dict[ProductCategory, list[Product]]
     reasons: dict[UUID, list[ProductReason]]
     scores: dict[UUID, float]
+    concerns: list[SkinConcern] = Field(default_factory=list)
 
 
 class CompletedEvent(ConfiguredSchema):

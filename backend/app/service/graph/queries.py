@@ -69,7 +69,7 @@ class IngredientInteraction(ConfiguredGraphModel):
     interaction_effect: list[str]
 
 
-def get_ingredients_by_benefits(
+def get_ingredients_by_concerns(
     driver: Driver, concerns: list[SkinConcern]
 ) -> list[IngredientBenefit]:
     records, _, _ = driver.execute_query(

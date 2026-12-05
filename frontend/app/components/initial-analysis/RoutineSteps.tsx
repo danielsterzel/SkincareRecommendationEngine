@@ -25,7 +25,7 @@ export function routineSteps(routine: AnalysisRoutine): RoutineStepItem[] {
     ["Treat", routine.retinol ? [routine.retinol] : []],
     ["Exfoliate", routine.exfoliants],
     ["Moisturize", routine.moisturizers],
-    ["Protect", [routine.spf]],
+    ["Protect", routine.spf ? [routine.spf] : []],
   ];
   return slots.flatMap(([action, products]) =>
     products.map((product, index) => ({

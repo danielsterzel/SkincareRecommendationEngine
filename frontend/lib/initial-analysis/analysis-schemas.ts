@@ -81,7 +81,7 @@ export const routineSchema = z.object({
   timeOfDay: z.enum(["morning", "night"]),
   cleanser: routineProductSchema,
   moisturizers: z.array(routineProductSchema).min(1),
-  spf: routineProductSchema,
+  spf: routineProductSchema.nullable(),
   serum: z.array(routineProductSchema).nullable(),
   peptide: routineProductSchema.nullable(),
   retinol: routineProductSchema.nullable(),

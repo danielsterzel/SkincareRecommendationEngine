@@ -11,7 +11,13 @@ from app.domain.routine import (
     Exfoliant,
     Routine,
 )
-from app.domain.skin import SkinType, SensitivityLevel, SkinConcern, SkinBenefit, MoisturizerSkinConcern
+from app.domain.skin import (
+    SkinType,
+    SensitivityLevel,
+    SkinConcern,
+    SkinBenefit,
+    MoisturizerSkinConcern,
+)
 from pydantic import Field
 from app.domain.product_types import CleanserFormulation
 import re
@@ -65,7 +71,7 @@ def score_cleanser(
             normalized = cl.sub_category.strip().lower().replace("-", "_")
 
             if normalized in FORMULATIONS:
-                return normalized # type: ignore
+                return normalized  # type: ignore
 
         name = cl.name.lower().strip()
 
@@ -107,6 +113,7 @@ def score_cleanser(
     assert 0.0 <= score <= 1.0
 
     return score
+
 
 BARRIER_EFFECTS: frozenset[SkinBenefit] = frozenset(
     {"barrier_support", "improved_transepidermal_water_loss"}
@@ -225,12 +232,12 @@ def score_moisturizer_targeted(
         sensitivity_weight=0.15,
     )
 
-    hydration_share = sum(
-        MOISTURIZER_CONCERN_PRIORITIES[c][0] for c in concerns
-    ) / len(concerns)
-    barrier_share = sum(
-        MOISTURIZER_CONCERN_PRIORITIES[c][1] for c in concerns
-    ) / len(concerns)
+    hydration_share = sum(MOISTURIZER_CONCERN_PRIORITIES[c][0] for c in concerns) / len(
+        concerns
+    )
+    barrier_share = sum(MOISTURIZER_CONCERN_PRIORITIES[c][1] for c in concerns) / len(
+        concerns
+    )
 
     hydration_score = _saturated_effect_score(
         ingredients, beneficial_ingredients, HYDRATION_EFFECTS
@@ -247,6 +254,7 @@ def score_moisturizer_targeted(
     assert 0.0 <= score <= 1.0
 
     return score
+
 
 def score_spf(spf: Spf) -> Score:
     score = 0.0
@@ -311,6 +319,7 @@ class RoutineState[T: RoutineTime](Routine[T]):
 # noinspection PyTypeHints
 FieldType = Literal[*RoutineState.model_fields.keys()]
 
+
 def score_routine_state[T: RoutineTime](routine: RoutineState[T]) -> Score:
 
     scores = routine.products_score.values()
@@ -358,8 +367,7 @@ def beam_search[T: RoutineTime](
         list(concerns),
     )
     moisturizer_tied = get_ingredients_by_concerns(
-        driver,
-        list(get_args(MoisturizerSkinConcern))
+        driver, list(get_args(MoisturizerSkinConcern))
     )
 
     moisturizer_concerns: frozenset[MoisturizerSkinConcern] = frozenset(
@@ -383,10 +391,7 @@ def beam_search[T: RoutineTime](
             skin_sensitivity=skin_sensitivity,
         )
 
-    beam: list[RoutineState[T]] = [
-        RoutineState(time_of_day=time_of_day)
-
-    ]
+    beam: list[RoutineState[T]] = [RoutineState(time_of_day=time_of_day)]
 
     beam = expand_beam(
         beam=beam,
@@ -395,7 +400,6 @@ def beam_search[T: RoutineTime](
         scorer=lambda state: score_cleanser(
             cleanser=state.cleanser,
             beneficial_ingredients=ingredients,
-
             skin_type=skin_type,
             skin_sensitivity=skin_sensitivity,
             allergens=allergens,
@@ -406,9 +410,7 @@ def beam_search[T: RoutineTime](
 
     beam = expand_beam(
         beam=beam,
-        candidates=[
-            (m,) for m in products_by_category.get("moisturizers", [])
-        ],
+        candidates=[(m,) for m in products_by_category.get("moisturizers", [])],
         field="moisturizers",
         scorer=moisturizer_scorer,
         beam_width=beam_width,

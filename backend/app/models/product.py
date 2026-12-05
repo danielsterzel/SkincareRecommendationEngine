@@ -48,9 +48,7 @@ class Product(Base):
     )
     sub_category: Mapped[str | None] = mapped_column(String(100), nullable=True)
 
-    ingredients: Mapped[list[str] | None] = mapped_column(
-        ARRAY(String), nullable=True
-    )
+    ingredients: Mapped[list[str] | None] = mapped_column(ARRAY(String), nullable=True)
     actives: Mapped[dict[str, float | None]] = mapped_column(
         JSONB, nullable=False, default=dict, server_default="{}"
     )
@@ -68,9 +66,7 @@ class Product(Base):
     )
 
     size_ml: Mapped[float | None] = mapped_column(Float, nullable=True)
-    price_eur: Mapped[Decimal | None] = mapped_column(
-        Numeric(10, 2), nullable=True
-    )
+    price_eur: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
     source_url: Mapped[str] = mapped_column(Text, nullable=False)
     last_verified: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True

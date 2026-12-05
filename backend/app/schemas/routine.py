@@ -3,6 +3,7 @@ from uuid import UUID
 from app.domain.product_types import ProductCategory
 from app.domain.skin import SkinConcern
 
+
 class RoutineStepRead(ConfiguredSchema):
     id: UUID
     brand: str

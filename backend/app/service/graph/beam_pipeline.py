@@ -92,10 +92,7 @@ async def beam_pipeline(
     morning_routine, morning_score = morning[0]
     night_routine, night_score = night[0]
 
-    picked = {
-        p.id: p
-        for p in morning_routine.products() + night_routine.products()
-    }
+    picked = {p.id: p for p in morning_routine.products() + night_routine.products()}
 
     yield RoutineEvent(
         morning=morning_routine,

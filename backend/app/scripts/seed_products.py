@@ -57,8 +57,7 @@ async def seed() -> None:
     pairs = [
         (p, domain)
         for p in load_products()
-        if p.ingredients is not None
-        and (domain := to_domain_product(p)) is not None
+        if p.ingredients is not None and (domain := to_domain_product(p)) is not None
     ]
 
     async with AsyncSessionLocal() as session:
@@ -69,9 +68,7 @@ async def seed() -> None:
         stmt = stmt.on_conflict_do_update(
             index_elements=[Product.id],
             set_={
-                column: stmt.excluded[column]
-                for column in rows[0]
-                if column != "id"
+                column: stmt.excluded[column] for column in rows[0] if column != "id"
             },
         )
         await session.execute(stmt)

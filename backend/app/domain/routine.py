@@ -37,11 +37,23 @@ class Routine[T: RoutineTime](ConfiguredSchema):
     time_of_day: T
     cleanser: Cleanser
     moisturizers: Annotated[tuple[Moisturizer, ...], Field(min_length=1)]
-    spf: Spf
+    spf: Spf | None = None
     serum: tuple[Product, ...] | None = None
     peptide: Product | None = None
     retinol: Product | None = None
     exfoliants: tuple[Exfoliant, ...] = Field(default=())
+
+    def products(self) -> list[Product]:
+        products = [
+            self.cleanser,
+            *(self.serum or ()),
+            self.peptide,
+            self.retinol,
+            *self.exfoliants,
+            *self.moisturizers,
+            self.spf,
+        ]
+        return list({p.id: p for p in products if p is not None}.values())
 
     @model_validator(mode="after")
     def exfoliant_retinol_in_night(self):
@@ -49,5 +61,14 @@ class Routine[T: RoutineTime](ConfiguredSchema):
             raise PydanticCustomError(
                 "retinol_exfoliants_in_morning",
                 "Retinol and/or exfoliants used in morning routine.",
+            )
+        return self
+
+    @model_validator(mode="after")
+    def spf_only_in_morning(self):
+        if self.time_of_day == "night" and self.spf is not None:
+            raise PydanticCustomError(
+                "spf_in_night",
+                "Spf used in night routine.",
             )
         return self

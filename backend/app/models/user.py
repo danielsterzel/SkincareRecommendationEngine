@@ -11,7 +11,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 
 if TYPE_CHECKING:
-    from app.models.analysis import Analysis
+    from app.models.routine import Routine
     from app.models.skin_profile import SkinProfile
 
 
@@ -48,16 +48,17 @@ class User(Base):
     last_login_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
-    analyses: Mapped[list["Analysis"]] = relationship(
-        back_populates="user", cascade="all, delete-orphan"
-    )
-
     oauth_accounts: Mapped[list[OAuthAccount]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
     skin_profile: Mapped[SkinProfile | None] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    routines: Mapped[list[Routine]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,

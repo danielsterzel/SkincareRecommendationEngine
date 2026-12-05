@@ -41,6 +41,6 @@ def build_routine(ranked: list[Product], time_of_day: RoutineTime) -> Routine:
         time_of_day=time_of_day,
         cleanser=cleanser,
         moisturizers=(moisturizer,),
-        spf=spf,
+        spf=spf if time_of_day == "morning" else None,
         serum=(serum,) if serum else (),
     )

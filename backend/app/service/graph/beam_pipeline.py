@@ -28,6 +28,8 @@ CATEGORY_KEYS = {
     "cleanser": "cleansers",
     "moisturizer": "moisturizers",
     "spf": "spf",
+    "serum": "serums",
+    "treatment": "treatments",
 }
 
 

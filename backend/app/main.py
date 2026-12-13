@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 import logging
 
@@ -10,11 +12,21 @@ from app.api.initial_analysis import router as initial_analysis_router
 from app.api.skin_profile import router as skin_profile_router
 from app.api.routine import router as routine_router
 from app.core.settings import settings
+from app.db.dependency import AsyncSessionLocal
+from app.lifetime.product_catalog import hydrate
 import logging
 
 logging.basicConfig(level=logging.INFO)
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with AsyncSessionLocal() as session:
+        await hydrate(session)
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.frontend_url.rstrip("/")],

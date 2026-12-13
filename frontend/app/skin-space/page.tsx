@@ -17,6 +17,7 @@ import { SkinProfilePanel } from "../components/skin-space/SkinProfilePanel";
 import { Segmented } from "../ui/Segmented";
 import { ButtonLink } from "../ui/Button";
 import { Spinner } from "../ui/Spinner";
+import { Vis } from "../components/skin-space/Vis";
 
 const greetings: Record<RoutineTime, { title: string; subtitle: string }> = {
   morning: {
@@ -243,9 +244,13 @@ export default function SkinSpace() {
               </div>
             </section>
 
-            <aside className="lg:sticky lg:top-8">
+            <aside className="flex flex-col gap-12 lg:sticky lg:top-8">
               <SkinProfilePanel night={night} />
+              <Vis night={night}/>
+
             </aside>
+
+
           </div>
         </main>
 

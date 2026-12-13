@@ -1,0 +1,3 @@
+def score_peptide():
+    """used for reducing fine lines if retinol is not an option"""
+    ...

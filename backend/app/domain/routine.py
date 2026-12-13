@@ -1,32 +1,11 @@
 from typing import Literal, Annotated
-from pydantic import BaseModel, field_validator, AfterValidator, Field, model_validator
-from collections.abc import Collection
+from pydantic import Field, model_validator
 from pydantic_core import PydanticCustomError
-
+from app.domain.typed_products import Cleanser, Spf, Moisturizer, Exfoliant
 from app.schemas.configured_schema import ConfiguredSchema
 from app.domain.product import Product
-from app.domain.product_types import ProductCategory
 
 RoutineTime = Literal["morning", "night"]
-
-
-def of_category(category: ProductCategory) -> AfterValidator:
-    def check(p: Product) -> Product:
-        if p.category != category:
-            raise PydanticCustomError(
-                "wrong_category",
-                "Expected {expected}, got {category} (product {product_id})",
-                {"expected": category, "category": p.category, "product_id": str(p.id)},
-            )
-        return p
-
-    return AfterValidator(check)
-
-
-Cleanser = Annotated[Product, of_category("cleanser")]
-Moisturizer = Annotated[Product, of_category("moisturizer")]
-Spf = Annotated[Product, of_category("spf")]
-Exfoliant = Annotated[Product, of_category("exfoliant")]
 
 
 class Routine[T: RoutineTime](ConfiguredSchema):

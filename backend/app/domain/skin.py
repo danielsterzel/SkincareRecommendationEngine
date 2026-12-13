@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Literal, get_args
 
 SkinType = Literal["dry", "normal", "combination", "oily"]
 SkinTypeOption = Literal[SkinType, "not-sure"]
@@ -71,13 +71,38 @@ MoisturizerSkinConcern = Literal[
     "dehydration",
     "transepidermal_water_loss",
 ]
+
+
+RetinoidSkinConcern = Literal[
+    "acne",
+    "excess_oil",
+    "wrinkles",
+    "fine_lines",
+    "dullness",
+    "dryness",
+    "early_signs_of_aging",
+    "advanced_signs_of_aging",
+    "texture_irregularities",
+    "uneven_skin_tone",
+    "hyperpigmentation",
+    "enlarged_pores",
+    "dark_spots",
+]
+
 SkinTexture = Literal["smooth", "slightly-rough", "rough", "bumpy", "pitted", "pimply"]
 
 
 SensitivityLevel = Literal["very_high", "high", "mild", "low", "unknown"]
 
 
-# in INCI terms!
+skin_concerns = set(get_args(SkinConcern))
+MOISTURIZER_SKIN_CONCERNS = frozenset(get_args(MoisturizerSkinConcern))
+RETINOID_SKIN_CONCERNS = frozenset(get_args(RetinoidSkinConcern))
+assert MOISTURIZER_SKIN_CONCERNS <= skin_concerns
+assert RETINOID_SKIN_CONCERNS <= skin_concerns
+
+
+# in INCI terms
 # Typed in manualy by author: Daniel Sterzel
 # source: https://www.ecomundo.eu/en/services/allergens-cosmetic-europe
 FragranceAllergen = Literal[

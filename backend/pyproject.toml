@@ -31,6 +31,12 @@ dependencies = [
     "pyarrow>=26.0.1",
     "torch>=2.15.0",
     "anthropic>=2.14.0",
+    "ollama>=0.6.5",
+    "pillow>=13.0.0",
+    "opencv-python>=5.1.0.95",
+    "mlx-vlm>=0.8.4",
+    "torchvision>=0.29.2",
+    "mcp>=2.3.0",
 ]
 
 [tool.pytest.ini_options]
@@ -40,4 +46,7 @@ pythonpath = ["."]
 dev = [
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
+]
+ml = [
+    "ultralytics>=8.4.230",
 ]
